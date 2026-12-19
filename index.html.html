@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COT Terminal · Overview · EUR · GBP · XAU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080a0d;
+    --bg-bar: #0c0f14;
+    --bg-head: #10141a;
+    --bg-sum: #11161d;
+    --bg-date: #0a0d11;
+    --line: #1c222b;
+    --line-group: #2f3845;
+    --line-sum: #3a4454;
+    --txt: #d6dde6;
+    --txt-dim: #7d8794;
+    --txt-muted: #586270;
+    --up: #2ee086;
+    --dn: #ff5a67;
+    --p-green: #4cc37a;
+    --p-red: #f45565;
+    --z-orange: #e88c38;
+    --z-green: #42c97a;
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    height: 100%;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Minimal top bar */
+  .topbar {
+    height: 38px;
+    min-height: 38px;
+    background: var(--bg-bar);
+    border-bottom: 1px solid var(--line-group);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    user-select: none;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #e8eef5;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--txt-muted);
+    white-space: nowrap;
+  }
+
+  .btn-back {
+    background: #121720;
+    border: 1px solid #283240;
+    color: #c8d2de;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 500;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn-back:hover { background: #1a222e; border-color: #3a4759; color: #fff; }
+
+  .detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+  }
+  .detail-badge .d-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #f0f5fa;
+  }
+  .detail-badge .d-code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #8c98a8;
+  }
+  .detail-badge .d-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #7d8794;
+    background: #141922;
+    border: 1px solid #26303d;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .group-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+  }
+  .group-wrap label {
+    font-size: 10px;
+    color: var(--txt-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .group-select {
+    background: #11161d;
+    border: 1px solid #26303d;
+    color: #cdd6e1;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 2px;
+    cursor: pointer;
+    outline: none;
+  }
+  .group-select:hover, .group-select:focus { border-color: #3a4759; color: #f0f5fa; }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--txt-dim);
+    white-space: nowrap;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+  }
+  .dot.live { background: var(--up); box-shadow: 0 0 6px rgba(46, 224, 134, 0.65); }
+  .dot.err { background: var(--dn); box-shadow: 0 0 6px rgba(255, 90, 103, 0.65); }
+
+  .next-rel {
+    color: #9ba6b4;
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+  }
+  .next-rel b { color: #e2e8f0; font-weight: 500; }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    background: #131820;
+    border: 1px solid #26303d;
+    color: #c5ced9;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    height: 24px;
+    padding: 0 9px;
+    cursor: pointer;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn:hover { background: #1a222d; border-color: #3a4759; color: #f2f6fa; }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn.spinning svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+
+  /* ================= VIEW 1: OVERVIEW (PERCENTILE & Z-SCORE) ================= */
+  .overview-wrap {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(46, 224, 134, 0.028), transparent 55%),
+      var(--bg);
+  }
+
+  .ov-shell {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  .ov-frame {
+    background: #0a0c10;
+    border: 1px solid #232a35;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  table.ov-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.ov-table thead th {
+    background: #10141a;
+    color: #8b96a5;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 13px 20px;
+    border-bottom: 1px solid #2b3442;
+    border-right: 1px solid #1a2029;
+    text-align: left;
+    white-space: nowrap;
+  }
+  table.ov-table thead th:last-child { border-right: none; }
+  table.ov-table thead th.col-pct,
+  table.ov-table thead th.col-z {
+    text-align: right;
+  }
+  table.ov-table thead th.col-mkt { width: 44%; }
+  table.ov-table thead th.col-pct { width: 32%; }
+  table.ov-table thead th.col-z { width: 24%; }
+
+  .th-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid #3c4656;
+    color: #7b8796;
+    font-size: 8.5px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+    cursor: help;
+    letter-spacing: 0;
+  }
+
+  table.ov-table tbody tr.ov-row {
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  table.ov-table tbody tr.ov-row td {
+    height: 70px;
+    padding: 12px 20px;
+    border-bottom: 1px solid #171c24;
+    border-right: 1px solid #171c24;
+    vertical-align: middle;
+    transition: background 0.12s;
+  }
+  table.ov-table tbody tr.ov-row:last-child td { border-bottom: none; }
+  table.ov-table tbody tr.ov-row td:last-child { border-right: none; }
+
+  table.ov-table tbody tr.ov-row:hover td.ov-mkt { background: rgba(255, 255, 255, 0.032); }
+  table.ov-table tbody tr.ov-row:hover td.ov-z { background: rgba(255, 255, 255, 0.025); }
+  table.ov-table tbody tr.ov-row:hover td.ov-pct { filter: brightness(1.16); }
+
+  .mkt-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mkt-name {
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #eef3f8;
+    margin-bottom: 6px;
+  }
+  .mkt-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #171c24;
+    border: 1px solid #28313e;
+    color: #9ba7b5;
+    text-transform: uppercase;
+  }
+  .pill.date-pill {
+    color: #7c8999;
+    font-weight: 500;
+    background: transparent;
+    border-color: #222a36;
+  }
+  .mkt-arrow {
+    color: #465263;
+    font-size: 16px;
+    line-height: 1;
+    transition: transform 0.14s, color 0.14s;
+  }
+  tr.ov-row:hover .mkt-arrow {
+    color: var(--up);
+    transform: translateX(3px);
+  }
+
+  /* Percentile cell matching reference */
+  td.ov-pct.extreme {
+    background: rgba(145, 36, 48, 0.13);
+  }
+  .pct-cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+  .pct-track {
+    width: 112px;
+    height: 4px;
+    border-radius: 999px;
+    background: #1c222b;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .pct-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--p-green);
+    transition: width 0.25s ease;
+  }
+  .pct-fill.extreme {
+    background: var(--p-red);
+  }
+  .pct-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 28px;
+    text-align: right;
+    color: var(--p-green);
+  }
+  .pct-val.extreme {
+    color: #ff6b79;
+  }
+
+  /* Z-score cell matching reference */
+  td.ov-z {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  td.ov-z.hot { color: var(--z-orange); }
+  td.ov-z.calm { color: var(--z-green); }
+
+  /* Subtle formula strip below Overview table */
+  .ov-meta-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #677383;
+    padding: 0 2px;
+  }
+  .ov-meta-row b { color: #9aa7b8; font-weight: 500; }
+  .ov-meta-row .warn { color: #d89b38; }
+
+  .formula-strip {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .f-card {
+    background: #0c1015;
+    border: 1px solid #1c222c;
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+  .f-card .f-hd {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #c5ced9;
+    margin-bottom: 3px;
+  }
+  .f-card .f-desc {
+    font-size: 10.5px;
+    color: #7c8796;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .f-card .f-eq {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #8fa0b5;
+    background: #07090c;
+    border: 1px solid #1a2029;
+    border-radius: 2px;
+    padding: 5px 8px;
+  }
+
+  /* ================= VIEW 2: DETAIL MATRIX TABLE ================= */
+  .grid-wrap {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: var(--bg);
+  }
+  .grid-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+  .grid-wrap::-webkit-scrollbar-track { background: #0a0d11; }
+  .grid-wrap::-webkit-scrollbar-thumb { background: #26303d; border-radius: 4px; }
+  .grid-wrap::-webkit-scrollbar-thumb:hover { background: #364354; }
+
+  table.cot {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  table.cot th,
+  table.cot td {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 0 7px;
+    white-space: nowrap;
+  }
+
+  table.cot th.grp-end,
+  table.cot td.grp-end {
+    border-right: 1px solid var(--line-group);
+  }
+
+  table.cot thead tr.row-g th {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg-head);
+    height: 24px;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9aa6b5;
+    border-bottom: 1px solid var(--line-group);
+    text-align: center;
+  }
+
+  table.cot thead tr.row-s th {
+    position: sticky;
+    top: 24px;
+    z-index: 29;
+    background: #0d1117;
+    height: 30px;
+    font-family: var(--font-ui);
+    font-size: 8.8px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--txt-dim);
+    border-bottom: 1px solid var(--line-group);
+    text-align: right;
+    line-height: 1.25;
+  }
+
+  table.cot thead tr.row-g th.sticky-col {
+    left: 0;
+    z-index: 40;
+    text-align: left;
+    padding-left: 10px;
+    color: #dce4ee;
+    border-right: 1px solid var(--line-group);
+  }
+
+  table.cot thead tr.row-s th.sticky-col {
+    left: 0;
+    z-index: 39;
+    text-align: center;
+    padding: 0 8px;
+    border-right: 1px solid var(--line-group);
+  }
+
+  td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: var(--bg-date);
+    border-right: 1px solid var(--line-group) !important;
+    text-align: right;
+    padding: 0 9px !important;
+    color: #aeb8c5;
+    min-width: 96px;
+    font-size: 10.8px;
+  }
+
+  tr.sum-row td {
+    background: var(--bg-sum);
+    color: #8f9aa8;
+    height: 22px;
+    text-align: right;
+    font-size: 10.5px;
+    padding-right: 14px;
+    position: sticky;
+    z-index: 20;
+  }
+  tr.sum-row td.sticky-col {
+    z-index: 25;
+    background: #0e1319;
+    color: #9ba7b6;
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  tr.sum-row.sum-0 td { top: 54px; }
+  tr.sum-row.sum-1 td { top: 76px; }
+  tr.sum-row.sum-2 td { top: 98px; }
+  tr.sum-row.sum-3 td { top: 120px; }
+  tr.sum-row.sum-4 td {
+    top: 142px;
+    border-bottom: 2px solid var(--line-sum);
+  }
+
+  tr.data-row td {
+    height: 21px;
+    text-align: right;
+    position: relative;
+  }
+  tr.data-row:hover td { filter: brightness(1.18); }
+  tr.data-row:hover td.sticky-col { background: #171d26; color: #f3f7fb; }
+
+  td.cell-num { min-width: 68px; padding: 0 4px 0 6px !important; }
+  td.cell-num.has-arr { padding-right: 14px !important; }
+  td.cell-pct { min-width: 56px; }
+  td.cell-netpos { min-width: 74px; padding-right: 8px !important; font-weight: 500; color: #d6dee8; }
+  td.cell-oi-tot { min-width: 78px; padding-right: 8px !important; color: #c9d2de; }
+  td.cell-na { color: #464f5c !important; background: #0a0d11 !important; text-align: center !important; padding-right: 6px !important; }
+
+  .arr {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 6.5px;
+    line-height: 1;
+    opacity: 0.92;
+  }
+  .arr.up { color: var(--up); }
+  .arr.dn { color: var(--dn); }
+
+  .day-tag {
+    display: inline-block;
+    font-size: 8px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #6f7c8c;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .day-tag.new { color: #38bdf8; }
+  .day-tag.partial { color: #f59e0b; }
+
+  /* Footer */
+  .footer {
+    height: 22px;
+    min-height: 22px;
+    background: #090c10;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    color: var(--txt-muted);
+    user-select: none;
+  }
+  .footer .f-left { display: flex; gap: 14px; }
+  .footer b { color: #8c98a8; font-weight: 500; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100;
+    background: #121720;
+    border: 1px solid #303b4a;
+    border-radius: 3px;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #d6dde6;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    display: none;
+    max-width: 300px;
+  }
+  #tip .t-hd {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #93a1b2;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #232c38;
+    padding-bottom: 2px;
+  }
+  #tip .t-row { display: flex; justify-content: space-between; gap: 16px; }
+  #tip .t-row span:first-child { color: #7e8a99; }
+  #tip .t-pos { color: var(--up); }
+  #tip .t-neg { color: var(--dn); }
+  #tip .t-hot { color: var(--z-orange); }
+  #tip .t-note {
+    margin-top: 4px;
+    padding-top: 3px;
+    border-top: 1px solid #232c38;
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    color: #8c99a8;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    right: 14px;
+    z-index: 120;
+    background: #151b24;
+    border: 1px solid #303c4d;
+    color: #e2e8f0;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 8px 12px;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.16s, transform 0.16s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 780px;
+    max-height: 88vh;
+    background: #0e131a;
+    border: 1px solid #2c3645;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .modal-hd {
+    padding: 10px 14px;
+    background: #121821;
+    border-bottom: 1px solid #232c38;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-hd h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #eaf0f6; }
+  .modal-close { background: transparent; border: none; color: #7d8794; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
+  .modal-close:hover { color: #fff; }
+
+  .m-tabs {
+    display: flex;
+    border-bottom: 1px solid #232c38;
+    background: #0c1016;
+    padding: 0 10px;
+    gap: 4px;
+  }
+  .m-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #7d8794;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .m-tab.active { color: #f0f5fa; border-bottom-color: var(--accent); }
+
+  .modal-body {
+    padding: 14px;
+    overflow: auto;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #b7c2cf;
+  }
+  .m-pane { display: none; }
+  .m-pane.active { display: block; }
+
+  .info-box {
+    background: #121821;
+    border: 1px solid #232c38;
+    border-radius: 3px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .info-box code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.08);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .dropzone {
+    border: 1px dashed #374457;
+    border-radius: 3px;
+    padding: 20px;
+    text-align: center;
+    background: #0b0f14;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--up); background: rgba(46, 224, 134, 0.04); }
+
+  pre.code-blk {
+    background: #07090c;
+    border: 1px solid #232c38;
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #c9d4e0;
+    overflow-x: auto;
+    max-height: 300px;
+    margin-top: 6px;
+  }
+
+  .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cal-item {
+    background: #121821;
+    border: 1px solid #222b37;
+    border-radius: 2px;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cal-item.next { border-color: var(--up); background: rgba(46,224,134,0.06); }
+  .cal-item .note { color: var(--amber); font-family: var(--font-ui); font-size: 9px; }
+
+  @media (max-width: 960px) {
+    .next-rel, .group-wrap label, .brand-sub { display: none; }
+    .meta { gap: 8px; }
+  }
+  @media (max-width: 680px) {
+    .formula-strip { grid-template-columns: 1fr; }
+    .pct-track { width: 62px; }
+    table.ov-table thead th,
+    table.ov-table tbody tr.ov-row td { padding-left: 12px; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="nav-left">
+      <button class="btn-back hidden" id="btnBack" title="Вернуться к обзору (Esc)">← Обзор</button>
+
+      <div id="ovHeader" style="display:flex;align-items:center;gap:8px;">
+        <span class="brand-title">COT ОБЗОР</span>
+        <span class="brand-sub">52W</span>
+      </div>
+
+      <div class="group-wrap" id="groupWrap" title="Группа участников для расчёта Percentile и Z-Score">
+        <label for="groupSelect">Группа</label>
+        <select id="groupSelect" class="group-select">
+          <option value="2">Lev. Funds / Managed Money</option>
+          <option value="0">Dealer / Producer</option>
+          <option value="1">Asset Mgr / Swap Dealers</option>
+          <option value="3">Other Reportables</option>
+          <option value="4">Non-Reportable</option>
+        </select>
+      </div>
+
+      <div class="detail-badge hidden" id="detailBadge">
+        <span class="d-name" id="detailName">EURO FX</span>
+        <span class="d-code" id="detailCode">099741</span>
+        <span class="d-tag" id="detailTag">TFF · FUTURES ONLY</span>
+      </div>
+    </div>
+
+    <div class="meta">
+      <div class="status-pill" id="statusPill" title="Источник данных">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">СНИМОК CFTC · 16.12.2026</span>
+      </div>
+      <div class="next-rel" id="nextRel">СЛЕД.: <b>—</b></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btnSync" title="Загрузить 320 последних отчётов EUR, GBP и XAU из CFTC Socrata API">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        Обновить
+      </button>
+      <button class="btn" id="btnModal">Автосбор / CSV</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: OVERVIEW (ONLY MARKET, PERCENTILE, Z-SCORE) -->
+  <section class="overview-wrap" id="viewOverview">
+    <div class="ov-shell">
+      <div class="ov-frame">
+        <table class="ov-table">
+          <thead>
+            <tr>
+              <th class="col-mkt">MARKET</th>
+              <th class="col-pct" data-hdr="pct">PERCENTILE<span class="th-hint">?</span></th>
+              <th class="col-z" data-hdr="z">Z-SCORE<span class="th-hint">?</span></th>
+            </tr>
+          </thead>
+          <tbody id="ovBody"></tbody>
+        </table>
+      </div>
+
+      <div class="ov-meta-row" id="ovMetaRow">
+        <span id="ovWindowInfo">Окно: <b>—</b></span>
+        <span>Клик по инструменту открывает полную таблицу его отчётов</span>
+      </div>
+
+      <div class="formula-strip">
+        <div class="f-card">
+          <div class="f-hd">PERCENTILE</div>
+          <div class="f-desc">52-недельный rank-percentile выбранной net position.</div>
+          <div class="f-eq">Percentile = count(net ≤ current net) / window × 100</div>
+        </div>
+        <div class="f-card">
+          <div class="f-hd">Z-SCORE</div>
+          <div class="f-desc">Отклонение текущей net position от 52-недельного среднего.</div>
+          <div class="f-eq">Z-Score = (current net − mean₅₂w) / σ₅₂w</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SINGLE INSTRUMENT DETAIL TABLE -->
+  <main class="grid-wrap hidden" id="viewDetail">
+    <table class="cot" id="cotTable"></table>
+  </main>
+
+  <footer class="footer">
+    <div class="f-left" id="footLeft">
+      <span id="footReport">Отчёт: <b>TFF &amp; Disaggregated · Futures Only</b></span>
+      <span id="footRows">Инструменты: <b>EUR · GBP · XAU</b></span>
+      <span id="footSpan">Срез: <b>16.12.2026</b></span>
+      <span id="footNote">ПН→Ср 22:30 Киев · СР→Пт 22:30 Киев</span>
+    </div>
+    <div class="f-right" id="footKeys">
+      Клавиши: <b>1</b> EUR · <b>2</b> GBP · <b>3</b> XAU · <b>Esc</b> обзор · <b>R</b> обновить
+    </div>
+  </footer>
+</div>
+
+<div id="tip"></div>
+<div id="toast"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-hd">
+      <h2>ИСТОЧНИК CFTC · РАСПИСАНИЕ СР/ПТ · АВТОСБОР</h2>
+      <button class="modal-close" id="btnModalClose">&times;</button>
+    </div>
+    <div class="m-tabs">
+      <button class="m-tab active" data-mt="sync">API / CSV Импорт</button>
+      <button class="m-tab" data-mt="cal">Календарь Ср/Пт (Киев)</button>
+      <button class="m-tab" data-mt="py">Python + GitHub Actions</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-pane active" id="mp-sync">
+        <div class="info-box">
+          Прямое подключение к официальному открытому API CFTC (Socrata, без ключей):<br />
+          • <b>EUR (099741) &amp; GBP (096742)</b> — TFF Futures Only: <code>publicreporting.cftc.gov/resource/gpe5-46if.json</code><br />
+          • <b>XAU (088691)</b> — Disaggregated Futures Only: <code>publicreporting.cftc.gov/resource/72hh-3qpy.json</code><br />
+          • Резервное зеркало: <code>publicreportinghub.cftc.gov/resource/...</code><br />
+          <span style="color:#8c99a8;font-size:10.5px;">Кнопка «Обновить» загружает до 320 последних отчётов для всех 3 инструментов (~5.5+ лет), пересчитывает <b>52W Percentile</b>, <b>52W Z-Score</b>, <code>Long Δ</code>, <code>Short Δ</code>, <code>Net Δ</code> и <code>MAX. 5Y / MIN. 5Y / AVG 13W</code>, кэшируя всё в <code>localStorage</code>. Встроенный автоопрос срабатывает в момент выхода релиза (Ср/Пт 22:30 Киев).</span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          Перетащите сюда CSV/TXT (Long Format CFTC <code>FinFutWk.txt</code> / <code>f_year.txt</code> / JSON) или нажмите для выбора файла
+          <input type="file" id="fileInput" accept=".csv,.txt,.json" style="display:none" />
+        </div>
+
+        <div class="row-actions">
+          <button class="btn" id="btnSyncAll">Обновить все 3 инструмента (API)</button>
+          <button class="btn" id="btnExportJson">Экспорт JSON</button>
+          <button class="btn" id="btnResetCache">Сбросить кэш к встроенным данным</button>
+        </div>
+        <div id="syncLog" style="margin-top:10px;font-family:var(--font-mono);font-size:10px;color:#8ea0b5;"></div>
+      </div>
+
+      <div class="m-pane" id="mp-cal">
+        <div class="info-box">
+          С <b>16 декабря 2026 года</b> CFTC публикует отчёты <b>два раза в неделю</b> в <code>15:30 America/New_York</code>:<br />
+          • Позиции на <b>понедельник</b> → публикация в <b>среду</b> (<code>22:30 Europe/Kyiv</code> зимой; <code>21:30</code> в недели несовпадения перехода на летнее время).<br />
+          • Позиции на <b>среду</b> → публикация в <b>пятницу</b> (<code>22:30 Europe/Kyiv</code> зимой).
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="m-pane" id="mp-py">
+        <div class="info-box">
+          Чтобы дашборд (включая обзор <code>PERCENTILE</code> и <code>Z-SCORE</code>) обновлялся автоматически 24/7 на <b>GitHub Pages</b>, положите рядом скрипт <code>update_cot.py</code> и workflow <code>.github/workflows/cot.yml</code>. При открытии страница сама читает <code>./data/cot_data.json</code> и мгновенно пересчитывает оба показателя.
+        </div>
+        <div class="row-actions" style="margin-bottom:4px;">
+          <b>update_cot.py</b>
+          <button class="btn" onclick="copyEl('codePy')">Копировать</button>
+        </div>
+        <pre class="code-blk" id="codePy">import json, urllib.request, urllib.parse
+from datetime import datetime, timezone
+
+SOURCES = {
+    "EUR": ("gpe5-46if", "099741", "tff"),
+    "GBP": ("gpe5-46if", "096742", "tff"),
+    "XAU": ("72hh-3qpy", "088691", "disagg"),
+}
+
+def fetch_cftc(dataset, code, limit=320):
+    params = urllib.parse.urlencode({
+        "$where": f"cftc_contract_market_code='{code}'",
+        "$order": "report_date_as_yyyy_mm_dd DESC",
+        "$limit": limit,
+    })
+    for host in ("publicreporting.cftc.gov", "publicreportinghub.cftc.gov"):
+        url = f"https://{host}/resource/{dataset}.json?{params}"
+        req = urllib.request.Request(url, headers={"User-Agent": "COT-Matrix/2.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            continue
+    raise RuntimeError(f"Failed to fetch {dataset}/{code}")
+
+def num(r, *keys):
+    for k in keys:
+        if k in r and r[k] not in (None, ""):
+            return int(round(float(r[k])))
+    return 0
+
+def normalize(rows, kind):
+    rows = sorted(rows, key=lambda r: r["report_date_as_yyyy_mm_dd"][:10])
+    out = []
+    prev = None
+    for r in rows:
+        dt = r["report_date_as_yyyy_mm_dd"][:10]
+        oi = num(r, "open_interest_all")
+        if kind == "tff":
+            gs = [
+                (num(r,"dealer_positions_long_all"), num(r,"dealer_positions_short_all")),
+                (num(r,"asset_mgr_positions_long"), num(r,"asset_mgr_positions_short")),
+                (num(r,"lev_money_positions_long"), num(r,"lev_money_positions_short")),
+                (num(r,"other_rept_positions_long"), num(r,"other_rept_positions_short")),
+                (num(r,"nonrept_positions_long_all"), num(r,"nonrept_positions_short_all")),
+            ]
+        else:
+            gs = [
+                (num(r,"prod_merc_positions_long"), num(r,"prod_merc_positions_short")),
+                (num(r,"swap_positions_long_all"), num(r,"swap__positions_short_all","swap_positions_short_all")),
+                (num(r,"m_money_positions_long_all"), num(r,"m_money_positions_short_all")),
+                (num(r,"other_rept_positions_long"), num(r,"other_rept_positions_short")),
+                (num(r,"nonrept_positions_long_all"), num(r,"nonrept_positions_short_all")),
+            ]
+        groups = []
+        for idx, (lg, sh) in enumerate(gs):
+            net = lg - sh
+            if prev:
+                plg, psh = prev["raw"][idx]
+                groups.append([lg - plg, sh - psh, net - (plg - psh), net])
+            else:
+                groups.append([None, None, None, net])
+        oi_chg = oi - prev["oi"] if prev else None
+        out.append({"d": dt, "oi": oi, "oiChg": oi_chg, "g": groups, "raw": gs})
+        prev = out[-1]
+    for item in out:
+        item.pop("raw", None)
+    return list(reversed(out))
+
+bundle = {"updatedAt": datetime.now(timezone.utc).isoformat(), "data": {}}
+for sym, (ds, code, kind) in SOURCES.items():
+    bundle["data"][sym] = normalize(fetch_cftc(ds, code), kind)
+
+with open("data/cot_data.json", "w", encoding="utf-8") as f:
+    json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+print("Updated:", bundle["updatedAt"])</pre>
+
+        <div class="row-actions" style="margin-top:12px;margin-bottom:4px;">
+          <b>.github/workflows/cot.yml</b>
+          <button class="btn" onclick="copyEl('codeYml')">Копировать</button>
+        </div>
+        <pre class="code-blk" id="codeYml">name: Update COT (Wed &amp; Fri)
+on:
+  schedule:
+    # 15:30 ET = 19:30 UTC (EDT) / 20:30 UTC (EST)
+    - cron: '35,50 19,20 * * 3,5'
+    - cron: '10 21 * * 3,5'
+    # Резерв для праздничных переносов на понедельник (напр. 4 янв 2027)
+    - cron: '40 20 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p data
+          python update_cot.py
+      - run: |
+          git config user.name "cot-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/cot_data.json
+          git diff --staged --quiet || (git commit -m "chore: update COT $(date -u +%F)" &amp;&amp; git push)</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ORDER = ['EUR', 'GBP', 'XAU'];
+
+  const CONFIG = {
+    EUR: {
+      title: 'EURO FX',
+      exchange: 'CME',
+      sector: 'FOREX',
+      code: '099741',
+      dataset: 'gpe5-46if',
+      kind: 'tff',
+      shortReport: 'TFF · FUTURES ONLY',
+      reportLabel: 'TFF · Futures Only (gpe5-46if)',
+      groups: [
+        'DEALER/INTERMEDIARY',
+        'ASSET MANAGER',
+        'LEVERAGED FUNDS',
+        'OTHER REPORTABLES',
+        'NON-REPORTABLE'
+      ],
+      unit: '125 000 EUR'
+    },
+    GBP: {
+      title: 'BRITISH POUND',
+      exchange: 'CME',
+      sector: 'FOREX',
+      code: '096742',
+      dataset: 'gpe5-46if',
+      kind: 'tff',
+      shortReport: 'TFF · FUTURES ONLY',
+      reportLabel: 'TFF · Futures Only (gpe5-46if)',
+      groups: [
+        'DEALER/INTERMEDIARY',
+        'ASSET MANAGER',
+        'LEVERAGED FUNDS',
+        'OTHER REPORTABLES',
+        'NON-REPORTABLE'
+      ],
+      unit: '62 500 GBP'
+    },
+    XAU: {
+      title: 'GOLD',
+      exchange: 'CMX',
+      sector: 'METALS',
+      code: '088691',
+      dataset: '72hh-3qpy',
+      kind: 'disagg',
+      shortReport: 'DISAGG · FUTURES ONLY',
+      reportLabel: 'Disaggregated · Futures Only (72hh-3qpy)',
+      groups: [
+        'PRODUCER/MERCHANT',
+        'SWAP DEALERS',
+        'MANAGED MONEY',
+        'OTHER REPORTABLES',
+        'NON-REPORTABLE'
+      ],
+      unit: '100 oz'
+    }
+  };
+
+  /* Real verified CFTC snapshots through 2026-12-16 */
+  const SEED_DATA = {
+    EUR: [
+      { d:'2026-12-16', oi:846693, oiChg:-162302, src:'CFTC · Tradingster / FinSource / MarketBulls', g:[ [16556,10773,5783,-190456], [-2347,1881,-4228,241819], [-6341,-3555,-2786,-79224], [-121,2895,-3016,-9971], [935,-3312,4247,37832] ] },
+      { d:'2026-12-14', oi:1008995, oiChg:97081, src:'CFTC · Tradingster / FuturesBench', g:[ [-2373,751,-3124,-196239], [-4306,-8865,4559,246047], [9291,4149,5142,-76438], [-3523,12031,-15554,-6955], [-8005,-16982,8977,33585] ] },
+      { d:'2026-12-08', oi:911914, oiChg:-2219, src:'CFTC · Скриншот / MarketBulls / SIROS', g:[ [7775,31765,-23990,-193115], [8772,-44479,53251,241488], [-18855,24,-18879,-81580], [-3943,-1239,-2704,8599], [7278,14956,-7678,24608] ] },
+      { d:'2026-12-01', oi:914133, oiChg:-11956, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-2174,28547,-30721,-169125], [9730,-27945,37675,188237], [187,6665,-6478,-62701], [-1231,2451,-3682,11303], [null,null,3206,32286] ] },
+      { d:'2026-11-24', oi:926089, oiChg:60057, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-13964,6047,-20011,-138404], [-11881,-15209,3328,150562], [8779,-11585,20364,-56223], [851,194,657,14985], [null,null,-4338,29080] ] },
+      { d:'2026-11-17', oi:866032, oiChg:11327, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [12973,-6124,19097,-118393], [-8888,9355,-18243,147234], [2442,7353,-4911,-76587], [870,-1543,2413,14328], [null,null,1644,33418] ] },
+      { d:'2026-11-10', oi:854705, oiChg:-21417, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-22994,5211,-28205,-137490], [8569,-11983,20552,165477], [-5187,-12070,6883,-71676], [-671,-2607,1936,11915], [null,null,-1166,31774] ] },
+      { d:'2026-11-03', oi:876122, oiChg:7934, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [14165,-14566,28731,-109285], [-9745,18579,-28324,144925], [-5808,1177,-6985,-78559], [1587,-1461,3048,9979], [null,null,3530,32940] ] },
+      { d:'2026-10-27', oi:868188, oiChg:-9752, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-12753,-30455,17702,-138016], [-4935,12237,-17172,173249], [95,2829,-2734,-71574], [-218,-2641,2423,6931], [null,null,-219,29410] ] },
+      { d:'2026-10-20', oi:877940, oiChg:3399, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [2099,-6946,9045,-155718], [-2849,6648,-9497,190421], [4930,5769,-839,-68840], [-684,1306,-1990,4508], [null,null,3281,29629] ] },
+      { d:'2026-10-13', oi:874541, oiChg:4250, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [7159,-4592,11751,-164763], [3227,-6810,10037,199918], [-15346,8394,-23740,-68001], [1554,-1358,2912,6498], [null,null,-960,26348] ] },
+      { d:'2026-10-06', oi:870291, oiChg:16332, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [641,-35011,35652,-176514], [-904,29818,-30722,189881], [10510,15506,-4996,-44261], [-2300,2263,-4563,3586], [null,null,4629,27308] ] },
+      { d:'2026-09-29', oi:853959, oiChg:32270, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-1162,-9948,8786,-212166], [18124,14004,4120,220603], [10706,23277,-12571,-39265], [1869,1516,353,8149], [null,null,-688,22679] ] },
+      { d:'2026-09-22', oi:821689, oiChg:-98346, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [7595,-29533,37128,-220952], [-4206,31009,-35215,216483], [10891,9429,1462,-26694], [860,819,41,7796], [null,null,-3416,23367] ] },
+      { d:'2026-09-15', oi:920035, oiChg:-22429, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-13244,-16618,3374,-258080], [1992,972,1020,251698], [8452,3323,5129,-28156], [231,651,-420,7755], [null,null,-9103,26783] ] },
+      { d:'2026-09-08', oi:942464, oiChg:77052, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-286,-6410,6124,-261454], [16189,28764,-12575,250678], [-1329,-6217,4888,-33285], [737,1408,-671,8175], [null,null,2234,35886] ] },
+      { d:'2026-09-01', oi:865412, oiChg:46888, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [1779,776,1003,-267578], [6449,4622,1827,263253], [5216,5030,186,-38173], [-49,707,-756,8846], [null,null,-2260,33652] ] },
+      { d:'2026-08-25', oi:818524, oiChg:13584, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-335,43974,-44309,-268581], [10230,-13770,24000,261426], [781,-18576,19357,-38359], [-391,-464,73,9602], [null,null,879,35912] ] },
+      { d:'2026-08-18', oi:804940, oiChg:3056, src:'CFTC · Скриншот / FuturesBench / SIROS', g:[ [-522,17714,-18236,-224272], [744,-11293,12037,237426], [3387,503,2884,-57716], [1013,1924,-911,9529], [null,null,4226,35033] ] },
+      { d:'2026-08-11', oi:801884, oiChg:1975, src:'CFTC · FuturesBench / SIROS / Скриншот', g:[ [2471,4029,-1558,-206036], [null,null,6127,225389], [-8636,-241,-8395,-60600], [null,null,-352,10440], [null,null,4178,30807] ] },
+      { d:'2026-08-04', oi:799909, oiChg:-19897, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-28962,-204478], [null,null,9936,219262], [2717,-10276,12993,-52205], [null,null,137,10792], [null,null,5896,26629] ] },
+      { d:'2026-07-28', oi:819806, oiChg:19745, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,32703,-175516], [null,null,-19601,209326], [1562,10089,-8527,-65198], [null,null,-1945,10655], [null,null,-2630,20733] ] },
+      { d:'2026-07-21', oi:800061, oiChg:566, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,23949,-208219], [null,null,-18389,228927], [1134,4114,-2980,-56671], [null,null,52,12600], [null,null,-2632,23363] ] },
+      { d:'2026-07-14', oi:799495, oiChg:4662, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,13955,-232168], [null,null,-6602,247316], [2516,10746,-8230,-53691], [null,null,1133,12548], [null,null,-256,25995] ] },
+      { d:'2026-07-07', oi:794833, oiChg:4757, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,7342,-246123], [null,null,-1240,253918], [-14807,-1990,-12817,-45461], [null,null,4044,11415], [null,null,2671,26251] ] },
+      { d:'2026-06-30', oi:790076, oiChg:4599, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,21865,-253465], [null,null,428,255158], [-5883,11351,-17234,-32644], [null,null,-1614,7371], [null,null,-3445,23580] ] },
+      { d:'2026-06-23', oi:785477, oiChg:null, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,23638,-275330], [null,null,-15614,254730], [null,null,-6484,-15410], [null,null,-1029,8985], [null,null,-511,27025] ] }
+    ],
+    GBP: [
+      { d:'2026-12-16', oi:247536, oiChg:-102380, partial:true, src:'CFTC · FinSource / MarketBulls (нажмите ⟳ Обновить для Dealer/AM/Other)', g:[ [null,null,null,null], [null,null,null,null], [5698,-6039,11737,5188], [null,null,null,null], [-749,-397,-352,-17055] ] },
+      { d:'2026-12-14', oi:349916, oiChg:28451, src:'CFTC · Tradingster / FuturesBench', g:[ [1924,2748,-824,69570], [7673,-9513,17186,-40722], [-3894,9799,-13693,-6549], [0,3223,-3223,-5596], [-426,-980,554,-16703] ] },
+      { d:'2026-12-08', oi:321465, oiChg:39536, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-23131,70394], [null,null,36677,-57908], [-10770,2779,-13549,7144], [null,null,-680,-2373], [null,null,683,-17257] ] },
+      { d:'2026-12-01', oi:281929, oiChg:23641, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,4172,93525], [null,null,4521,-94585], [-1758,4457,-6215,20693], [null,null,-139,-1693], [null,null,-2339,-17940] ] },
+      { d:'2026-11-24', oi:258288, oiChg:24789, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-175,89353], [null,null,5509,-99106], [1049,2931,-1882,26908], [null,null,-401,-1554], [null,null,-3051,-15601] ] },
+      { d:'2026-11-17', oi:233499, oiChg:13630, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,8089,89528], [null,null,1345,-104615], [7752,13457,-5705,28790], [null,null,-1185,-1153], [null,null,-2544,-12550] ] },
+      { d:'2026-11-10', oi:219869, oiChg:-25721, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-21754,81439], [null,null,15203,-105960], [672,-7160,7832,34495], [null,null,-453,32], [null,null,-828,-10006] ] },
+      { d:'2026-11-03', oi:245590, oiChg:-8347, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-18504,103193], [null,null,7730,-121163], [4000,-5468,9468,26663], [null,null,0,485], [null,null,1306,-9178] ] },
+      { d:'2026-10-27', oi:253937, oiChg:-123, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-3423,121697], [null,null,5728,-128893], [-192,6717,-6909,17195], [null,null,0,485], [null,null,4604,-10484] ] },
+      { d:'2026-10-20', oi:254060, oiChg:-14472, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-25676,125120], [null,null,11114,-134621], [3808,-9983,13791,24104], [null,null,1379,485], [null,null,-608,-15088] ] },
+      { d:'2026-10-13', oi:268532, oiChg:2642, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,2763,150796], [null,null,-293,-145735], [-1642,477,-2119,10313], [null,null,-127,-894], [null,null,-224,-14480] ] },
+      { d:'2026-10-06', oi:265890, oiChg:14150, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,13400,148033], [null,null,-16898,-145442], [3655,-4171,7826,12432], [null,null,121,-767], [null,null,-4449,-14256] ] },
+      { d:'2026-09-29', oi:251740, oiChg:6815, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,26491,134633], [null,null,-12739,-128544], [-11381,-2748,-8633,4606], [null,null,-424,-888], [null,null,-4695,-9807] ] },
+      { d:'2026-09-22', oi:244925, oiChg:-69368, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,39919,108142], [null,null,-26594,-115805], [1103,6742,-5639,13239], [null,null,-924,-464], [null,null,-6762,-5112] ] },
+      { d:'2026-09-15', oi:314293, oiChg:-4315, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-325,68223], [null,null,16653,-89211], [-5345,10404,-15749,18878], [null,null,-495,460], [null,null,-84,1650] ] },
+      { d:'2026-09-08', oi:318608, oiChg:647, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,9345,68548], [null,null,1469,-105864], [-7781,759,-8540,34627], [null,null,-236,955], [null,null,-2038,1734] ] },
+      { d:'2026-09-01', oi:317961, oiChg:-507, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,10798,59203], [null,null,-2842,-107333], [-4169,573,-4742,43167], [null,null,-1125,1191], [null,null,-2089,3772] ] },
+      { d:'2026-08-25', oi:318468, oiChg:32097, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-20160,48405], [null,null,12749,-104491], [10465,5433,5032,47909], [null,null,738,2316], [null,null,1641,5861] ] },
+      { d:'2026-08-18', oi:286371, oiChg:29924, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-12834,68565], [null,null,2623,-117240], [3194,987,2207,42877], [null,null,1118,1578], [null,null,6886,4220] ] },
+      { d:'2026-08-11', oi:256447, oiChg:9870, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-10612,81399], [null,null,5951,-119863], [452,-2044,2496,40670], [null,null,0,460], [null,null,2165,-2666] ] },
+      { d:'2026-08-04', oi:246577, oiChg:-20849, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-15339,92011], [null,null,15097,-125814], [-7437,-4514,-2923,38174], [null,null,0,460], [null,null,3165,-4831] ] },
+      { d:'2026-07-28', oi:267426, oiChg:5145, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,21372,107350], [null,null,-21822,-140911], [6218,-1643,7861,41097], [null,null,-153,460], [null,null,-7258,-7996] ] },
+      { d:'2026-07-21', oi:262281, oiChg:-2872, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-23252,85978], [null,null,12315,-119089], [5957,1262,4695,33236], [null,null,-11,613], [null,null,6253,-738] ] },
+      { d:'2026-07-14', oi:265153, oiChg:-17816, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-26077,109230], [null,null,11853,-131404], [4777,-5785,10562,28541], [null,null,190,624], [null,null,3472,-6991] ] },
+      { d:'2026-07-07', oi:282969, oiChg:-12093, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-24618,135307], [null,null,13050,-143257], [5563,3857,1706,17979], [null,null,1175,434], [null,null,8687,-10463] ] },
+      { d:'2026-06-30', oi:295062, oiChg:-2164, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-67,159925], [null,null,-6883,-156307], [-2127,-10833,8706,16273], [null,null,-318,-741], [null,null,-1438,-19150] ] },
+      { d:'2026-06-23', oi:297226, oiChg:null, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,55020,159992], [null,null,-35956,-149424], [null,null,-9269,7567], [null,null,-423,-423], [null,null,-9372,-17712] ] }
+    ],
+    XAU: [
+      { d:'2026-12-16', oi:365321, oiChg:501, src:'CFTC · Tradingster / FinSource', g:[ [486,-83,569,-152], [-717,834,-1551,-190223], [-771,-52,-719,106910], [1293,-270,1563,61647], [-380,-518,138,21818] ] },
+      { d:'2026-12-14', oi:364820, oiChg:12295, src:'CFTC · Tradingster / FuturesBench', g:[ [-118,1124,-1242,-721], [-1456,5432,-6888,-188672], [7664,-1114,8778,107629], [-921,404,-1325,60084], [null,null,677,21680] ] },
+      { d:'2026-12-08', oi:352525, oiChg:2792, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1066,521], [null,null,-10739,-181784], [3514,-3043,6557,98851], [null,null,2465,61409], [null,null,651,21003] ] },
+      { d:'2026-12-01', oi:349733, oiChg:-23830, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,6576,-545], [null,null,2634,-171045], [-2058,7059,-9117,92294], [null,null,3006,58944], [null,null,-3099,20352] ] },
+      { d:'2026-11-24', oi:373563, oiChg:-34271, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-2530,-7121], [null,null,15480,-173679], [888,2419,-1531,101411], [null,null,-7252,55938], [null,null,-4167,23451] ] },
+      { d:'2026-11-17', oi:407834, oiChg:3109, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,6290,-4591], [null,null,17482,-189159], [-5412,3987,-9399,102942], [null,null,-14576,63190], [null,null,203,27618] ] },
+      { d:'2026-11-10', oi:404725, oiChg:5556, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-1969,-10881], [null,null,-10651,-206641], [5123,-3604,8727,112341], [null,null,1832,77766], [null,null,2061,27415] ] },
+      { d:'2026-11-03', oi:399169, oiChg:2359, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,662,-8912], [null,null,10060,-195990], [-225,1723,-1948,103614], [null,null,-4955,75934], [null,null,-3819,25354] ] },
+      { d:'2026-10-27', oi:396810, oiChg:-5469, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,5209,-9574], [null,null,14749,-206050], [1538,182,1356,105562], [null,null,-14770,80889], [null,null,-6544,29173] ] },
+      { d:'2026-10-20', oi:402279, oiChg:5934, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,3654,-14783], [null,null,3295,-220799], [-3777,-894,-2883,104206], [null,null,-5131,95659], [null,null,1065,35717] ] },
+      { d:'2026-10-13', oi:396345, oiChg:236, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1064,-18437], [null,null,932,-224094], [-2354,1544,-3898,107089], [null,null,1442,100790], [null,null,460,34652] ] },
+      { d:'2026-10-06', oi:396109, oiChg:-10347, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1762,-19501], [null,null,4678,-225026], [-4610,4721,-9331,110987], [null,null,1034,99348], [null,null,1857,34192] ] },
+      { d:'2026-09-29', oi:406456, oiChg:-6344, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,5514,-21263], [null,null,6422,-229704], [-3988,3083,-7071,120318], [null,null,-150,98314], [null,null,-4715,32335] ] },
+      { d:'2026-09-22', oi:412800, oiChg:2901, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1284,-26777], [null,null,-2466,-236126], [-6695,-968,-5727,127389], [null,null,1242,98464], [null,null,5667,37050] ] },
+      { d:'2026-09-15', oi:409899, oiChg:-1328, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,2900,-28061], [null,null,5653,-233660], [-3410,-1554,-1856,133116], [null,null,234,97222], [null,null,-6931,31383] ] },
+      { d:'2026-09-08', oi:411227, oiChg:-3969, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,328,-30961], [null,null,-5884,-239313], [-3917,-2118,-1799,134972], [null,null,5635,96988], [null,null,1720,38314] ] },
+      { d:'2026-09-01', oi:415196, oiChg:-12761, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,3269,-31289], [null,null,11598,-233429], [-10098,-2122,-7976,136771], [null,null,-7234,91353], [null,null,343,36594] ] },
+      { d:'2026-08-25', oi:427957, oiChg:21697, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-4797,-34558], [null,null,-16370,-245027], [5224,2125,3099,144747], [null,null,18046,98587], [null,null,22,36251] ] },
+      { d:'2026-08-18', oi:406260, oiChg:5951, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-1826,-29761], [null,null,-3952,-228657], [5961,1975,3986,141648], [null,null,263,80541], [null,null,1529,36229] ] },
+      { d:'2026-08-11', oi:400309, oiChg:28758, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-9079,-27935], [null,null,-17070,-224705], [8825,1929,6896,137662], [null,null,13410,80278], [null,null,5843,34700] ] },
+      { d:'2026-08-04', oi:371551, oiChg:-13052, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1693,-18856], [null,null,-15875,-207635], [4716,-6255,10971,130766], [null,null,4593,66868], [null,null,-1382,28857] ] },
+      { d:'2026-07-28', oi:384603, oiChg:1235, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-1228,-20549], [null,null,2118,-191760], [-6394,-1358,-5036,119795], [null,null,3196,62275], [null,null,950,30239] ] },
+      { d:'2026-07-21', oi:383368, oiChg:-321, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-172,-19321], [null,null,1761,-193878], [4582,530,4052,124831], [null,null,-6824,59079], [null,null,1183,29289] ] },
+      { d:'2026-07-14', oi:383689, oiChg:11913, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,1837,-19149], [null,null,5657,-195639], [1964,-2654,4618,120779], [null,null,-12182,65903], [null,null,70,28106] ] },
+      { d:'2026-07-07', oi:371776, oiChg:2235, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-3940,-20986], [null,null,2728,-201296], [364,4294,-3930,116161], [null,null,4157,78085], [null,null,985,28036] ] },
+      { d:'2026-06-30', oi:369541, oiChg:17374, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-7710,-17046], [null,null,-7956,-204024], [3475,-1221,4696,120091], [null,null,7984,73928], [null,null,2986,27051] ] },
+      { d:'2026-06-23', oi:352167, oiChg:null, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,7711,-9336], [null,null,-5552,-196068], [null,null,1674,115395], [null,null,-555,65944], [null,null,-3278,24065] ] }
+    ]
+  };
+
+  /* Confirmed holiday shifts from CFTC 2026–2027 twice-weekly schedule */
+  const SKIP_RELEASES = new Set([
+    '2026-12-25', '2027-01-01', '2027-06-18', '2027-11-12', '2027-11-26', '2027-12-24'
+  ]);
+  const EXTRA_RELEASES = [
+    { date: '2027-01-04', asOf: '2026-12-30', note: 'Новый год' },
+    { date: '2027-06-21', asOf: '2027-06-16', note: 'Juneteenth' },
+    { date: '2027-11-15', asOf: '2027-11-10', note: 'День ветеранов' },
+    { date: '2027-11-29', asOf: '2027-11-24', note: 'День благодар.' },
+    { date: '2027-12-27', asOf: '2027-12-22', note: 'Рождество' }
+  ];
+
+  const CACHE_KEY = 'cot_matrix_cache_v3';
+  let state = {
+    view: 'overview', // 'overview' | 'detail'
+    sym: 'EUR',
+    ovGroup: 2, // default: Leveraged Funds (EUR/GBP) & Managed Money (XAU)
+    data: JSON.parse(JSON.stringify(SEED_DATA)),
+    meta: { EUR: 'seed', GBP: 'seed', XAU: 'seed' },
+    updatedAt: null,
+    polling: false
+  };
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.data) {
+        for (const k of ORDER) {
+          if (Array.isArray(parsed.data[k]) && parsed.data[k].length) {
+            state.data[k] = parsed.data[k];
+            state.meta[k] = (parsed.meta && parsed.meta[k]) || 'live';
+          }
+        }
+        state.updatedAt = parsed.updatedAt || null;
+        if (typeof parsed.ovGroup === 'number' && parsed.ovGroup >= 0 && parsed.ovGroup <= 4) {
+          state.ovGroup = parsed.ovGroup;
+        }
+      }
+    } catch {}
+  }
+
+  function saveCache() {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        data: state.data,
+        meta: state.meta,
+        ovGroup: state.ovGroup,
+        updatedAt: state.updatedAt
+      }));
+    } catch {}
+  }
+
+  /* Timezone helper: America/New_York 15:30 -> UTC -> Europe/Kyiv */
+  function nyTimeToUtc(y, m, d, hh, mm) {
+    const naive = Date.UTC(y, m - 1, d, hh, mm, 0);
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    const parts = Object.fromEntries(fmt.formatToParts(new Date(naive)).map(p => [p.type, p.value]));
+    const nyAtNaive = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+    return new Date(naive - (nyAtNaive - naive));
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function isoDate(dt) { return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())}`; }
+
+  function buildReleaseCalendar(fromDate = new Date(), count = 24) {
+    const extraMap = Object.fromEntries(EXTRA_RELEASES.map(x => [x.date, x]));
+    const out = [];
+    const cur = new Date(Date.UTC(fromDate.getUTCFullYear(), fromDate.getUTCMonth(), fromDate.getUTCDate() - 1));
+    let guard = 0;
+    while (out.length < count && guard++ < 420) {
+      const ds = isoDate(cur);
+      const dow = cur.getUTCDay();
+      let entry = null;
+      if (extraMap[ds]) {
+        entry = { date: ds, utc: nyTimeToUtc(cur.getUTCFullYear(), cur.getUTCMonth()+1, cur.getUTCDate(), 15, 30), dow, asOf: extraMap[ds].asOf, note: extraMap[ds].note };
+      } else if ((dow === 3 || dow === 5) && !SKIP_RELEASES.has(ds)) {
+        const asOfD = new Date(cur.getTime() - 2 * 86400000);
+        entry = { date: ds, utc: nyTimeToUtc(cur.getUTCFullYear(), cur.getUTCMonth()+1, cur.getUTCDate(), 15, 30), dow, asOf: isoDate(asOfD), note: dow === 3 ? 'ПН→СР' : 'СР→ПТ' };
+      }
+      if (entry && entry.utc.getTime() > fromDate.getTime() - 60000) out.push(entry);
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+    return out;
+  }
+
+  function formatKyiv(dtUtc) {
+    return new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Europe/Kyiv',
+      weekday: 'short', day: '2-digit', month: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(dtUtc).replace(',', '');
+  }
+
+  function fmtNum(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '—';
+    const r = Math.round(n);
+    const s = Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return r < 0 ? '−' + s : s;
+  }
+
+  function fmtSignedNum(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '—';
+    const r = Math.round(n);
+    const s = Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return r > 0 ? '+' + s : r < 0 ? '−' + s : '0';
+  }
+
+  function fmtZ(z) {
+    if (z === null || z === undefined || Number.isNaN(z)) return '—';
+    return (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z).toFixed(2);
+  }
+
+  function fmtPct(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '—';
+    const r = Math.round(n);
+    return (r < 0 ? '−' + Math.abs(r) : String(r)) + '%';
+  }
+
+  function fmtDateRu(iso) {
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  /* 52-week rolling window (364 calendar days — accurate even with twice-weekly releases) */
+  function calcMetrics52w(rows, groupIdx) {
+    if (!rows || !rows.length) return null;
+    const latestMs = Date.parse(rows[0].d + 'T00:00:00Z');
+    const cutoffMs = latestMs - 52 * 7 * 86400000;
+    const winRows = rows.filter(r => Date.parse(r.d + 'T00:00:00Z') >= cutoffMs);
+    const validPairs = winRows
+      .map(r => ({ d: r.d, v: r.g?.[groupIdx]?.[3] }))
+      .filter(p => p.v !== null && p.v !== undefined && !Number.isNaN(p.v));
+    if (!validPairs.length) return null;
+
+    const current = validPairs[0].v;
+    const asOf = validPairs[0].d;
+    const oldest = validPairs[validPairs.length - 1].d;
+    const vals = validPairs.map(p => p.v);
+    const windowN = vals.length;
+
+    // Formula: Percentile = count(net <= current net) / window * 100
+    const countLe = vals.filter(v => v <= current).length;
+    const percentile = (countLe / windowN) * 100;
+
+    // Formula: Z-Score = (current net - mean_52w) / std_52w
+    const mean = vals.reduce((a, b) => a + b, 0) / windowN;
+    const variance = vals.reduce((a, b) => a + (b - mean) * (b - mean), 0) / windowN;
+    const std = Math.sqrt(variance);
+    const zScore = std > 0 ? (current - mean) / std : 0;
+
+    const spanWeeks = validPairs.length >= 2
+      ? (Date.parse(asOf + 'T00:00:00Z') - Date.parse(oldest + 'T00:00:00Z')) / (7 * 86400000)
+      : 0;
+
+    return { current, asOf, oldest, windowN, countLe, percentile, mean, std, zScore, spanWeeks };
+  }
+
+  /* ================= RENDER OVERVIEW ================= */
+  let lastOverviewMetrics = {};
+
+  function renderOverview() {
+    const tbody = document.getElementById('ovBody');
+    const gIdx = state.ovGroup;
+    lastOverviewMetrics = {};
+
+    let minSpan = Infinity;
+    let minWin = Infinity;
+    let latestAll = '';
+
+    tbody.innerHTML = ORDER.map(sym => {
+      const cfg = CONFIG[sym];
+      const rows = state.data[sym] || [];
+      const m = calcMetrics52w(rows, gIdx);
+      lastOverviewMetrics[sym] = m;
+      const gName = cfg.groups[gIdx];
+
+      if (!m) {
+        return `<tr class="ov-row" data-sym="${sym}">
+          <td class="ov-mkt" data-ov="mkt" data-sym="${sym}">
+            <div class="mkt-wrap">
+              <div>
+                <div class="mkt-name">${cfg.title}</div>
+                <div class="mkt-pills">
+                  <span class="pill">${cfg.exchange}</span>
+                  <span class="pill">${cfg.sector}</span>
+                  <span class="pill date-pill">${cfg.code}</span>
+                </div>
+              </div>
+              <span class="mkt-arrow">›</span>
+            </div>
+          </td>
+          <td class="ov-pct" style="text-align:right;color:#586270;">—</td>
+          <td class="ov-z" style="color:#586270;">—</td>
+        </tr>`;
+      }
+
+      if (m.spanWeeks < minSpan) minSpan = m.spanWeeks;
+      if (m.windowN < minWin) minWin = m.windowN;
+      if (m.asOf > latestAll) latestAll = m.asOf;
+
+      const pRound = Math.round(m.percentile);
+      const isExtreme = pRound <= 20 || pRound >= 80;
+      const isHotZ = Math.abs(m.zScore) >= 1.0;
+
+      return `<tr class="ov-row" data-sym="${sym}">
+        <td class="ov-mkt" data-ov="mkt" data-sym="${sym}">
+          <div class="mkt-wrap">
+            <div>
+              <div class="mkt-name">${cfg.title}</div>
+              <div class="mkt-pills">
+                <span class="pill">${cfg.exchange}</span>
+                <span class="pill">${cfg.sector}</span>
+                <span class="pill date-pill">${gName}</span>
+                <span class="pill date-pill">${fmtDateRu(m.asOf)}</span>
+              </div>
+            </div>
+            <span class="mkt-arrow">›</span>
+          </div>
+        </td>
+        <td class="ov-pct ${isExtreme ? 'extreme' : ''}" data-ov="pct" data-sym="${sym}">
+          <div class="pct-cell">
+            <div class="pct-track">
+              <div class="pct-fill ${isExtreme ? 'extreme' : ''}" style="width:${Math.max(2, Math.min(100, m.percentile)).toFixed(1)}%"></div>
+            </div>
+            <span class="pct-val ${isExtreme ? 'extreme' : ''}">${pRound}</span>
+          </div>
+        </td>
+        <td class="ov-z ${isHotZ ? 'hot' : 'calm'}" data-ov="z" data-sym="${sym}">${fmtZ(m.zScore)}</td>
+      </tr>`;
+    }).join('');
+
+    const winInfo = document.getElementById('ovWindowInfo');
+    if (Number.isFinite(minWin)) {
+      const spanTxt = Math.round(minSpan);
+      if (minSpan < 50) {
+        winInfo.innerHTML = `Окно сейчас: <b class="warn">${minWin} отч. (~${spanTxt} нед. вместо 52)</b> — нажмите «Обновить» для полных 52 нед.`;
+      } else {
+        winInfo.innerHTML = `Окно расчёта: <b>52 нед. (${minWin} отч. CFTC)</b> · актуально на <b>${fmtDateRu(latestAll)}</b>`;
+      }
+    }
+
+    // Status & footer in overview mode
+    const allLive = ORDER.every(s => state.meta[s] === 'live');
+    const anyFile = ORDER.some(s => state.meta[s] === 'file');
+    const dot = document.getElementById('statusDot');
+    const stxt = document.getElementById('statusText');
+    dot.className = 'dot' + (allLive ? ' live' : '');
+    const latestDisp = latestAll ? fmtDateRu(latestAll) : '—';
+    stxt.textContent = allLive ? `CFTC LIVE · ${latestDisp}` : anyFile ? `ФАЙЛ CSV/JSON · ${latestDisp}` : `СНИМОК CFTC · ${latestDisp}`;
+
+    document.getElementById('footReport').innerHTML = `Отчёт: <b>TFF (EUR/GBP) &amp; Disaggregated (XAU) · Futures Only</b>`;
+    document.getElementById('footRows').innerHTML = `Группа: <b>${CONFIG.EUR.groups[gIdx].split('/')[0]} / ${CONFIG.XAU.groups[gIdx].split('/')[0]}</b>`;
+    document.getElementById('footSpan').innerHTML = `Срез: <b>${latestDisp}</b>`;
+  }
+
+  /* ================= RENDER DETAIL MATRIX ================= */
+  function dayBadge(iso, partial) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (partial) return '<span class="day-tag partial" title="Частичные данные (нажмите ⟳ Обновить)">!</span>';
+    if (dow === 1) return '<span class="day-tag new" title="Позиции на понедельник (выпуск в среду 22:30 Киев)">ПН</span>';
+    if (dow === 3) return '<span class="day-tag new" title="Позиции на среду (выпуск в пятницу 22:30 Киев)">СР</span>';
+    return '<span class="day-tag" title="Старый цикл (позиции на вторник)">ВТ</span>';
+  }
+
+  function heatBg(val, maxAbs, mode = 'std') {
+    if (val === null || val === undefined || val === 0 || !maxAbs) return '';
+    const ratio = Math.min(1, Math.pow(Math.abs(val) / maxAbs, 0.72));
+    if (mode === 'netpos') return val > 0 ? `rgba(38, 125, 76, ${(0.08 + ratio * 0.28).toFixed(3)})` : `rgba(148, 42, 54, ${(0.08 + ratio * 0.28).toFixed(3)})`;
+    if (mode === 'pct') return val > 0 ? `rgba(38, 138, 82, ${(0.14 + ratio * 0.44).toFixed(3)})` : `rgba(158, 42, 54, ${(0.14 + ratio * 0.44).toFixed(3)})`;
+    return val > 0 ? `rgba(35, 138, 80, ${(0.11 + ratio * 0.48).toFixed(3)})` : `rgba(160, 40, 52, ${(0.11 + ratio * 0.48).toFixed(3)})`;
+  }
+
+  function stats(arr) {
+    const valid = arr.filter(v => v !== null && v !== undefined && !Number.isNaN(v));
+    if (!valid.length) return { max: null, min: null, avg: null, maxAbs: 1 };
+    const max = Math.max(...valid);
+    const min = Math.min(...valid);
+    const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
+    return { max, min, avg, maxAbs: Math.max(Math.abs(max), Math.abs(min), 1) };
+  }
+
+  function calcNetPct(net, oi) {
+    if (net === null || net === undefined || !oi) return null;
+    return (net / oi) * 100;
+  }
+
+  function renderDetailTable() {
+    const sym = state.sym;
+    const cfg = CONFIG[sym];
+    const rows = state.data[sym] || [];
+    const tbl = document.getElementById('cotTable');
+
+    document.getElementById('detailName').textContent = cfg.title;
+    document.getElementById('detailCode').textContent = cfg.code;
+    document.getElementById('detailTag').textContent = cfg.shortReport;
+
+    const colCount = 27;
+    const allVals = Array.from({ length: colCount }, () => []);
+    const y5Cut = (() => {
+      if (!rows.length) return '0000-00-00';
+      const [y, m, d] = rows[0].d.split('-').map(Number);
+      return `${y - 5}-${pad(m)}-${pad(d)}`;
+    })();
+    const y5Vals = Array.from({ length: colCount }, () => []);
+    const w13Vals = Array.from({ length: colCount }, () => []);
+
+    const rowMatrix = rows.map((r, rIdx) => {
+      const cells = [];
+      for (let gi = 0; gi < 5; gi++) {
+        const g = r.g[gi] || [null, null, null, null];
+        cells.push(g[0], g[1], calcNetPct(g[3], r.oi), g[2], g[3]);
+      }
+      cells.push(r.oiChg, r.oi);
+      cells.forEach((v, ci) => {
+        allVals[ci].push(v);
+        if (r.d >= y5Cut) y5Vals[ci].push(v);
+        if (rIdx < 13) w13Vals[ci].push(v);
+      });
+      return cells;
+    });
+
+    const stAll = allVals.map(stats);
+    const st5Y = y5Vals.map(stats);
+    const st13 = w13Vals.map(stats);
+
+    let html = '<thead>';
+    html += `<tr class="row-g"><th class="sticky-col">${cfg.title}</th>`;
+    cfg.groups.forEach(g => { html += `<th colspan="5" class="grp-end">${g}</th>`; });
+    html += `<th colspan="2" class="grp-end">OPEN INTEREST</th></tr>`;
+
+    html += `<tr class="row-s"><th class="sticky-col">DATE</th>`;
+    for (let gi = 0; gi < 5; gi++) {
+      html += `<th>LONG<br>CHANGE</th><th>SHORT<br>CHANGE</th><th>NET /<br>OI %</th><th>NET<br>CHANGE</th><th class="grp-end">NET<br>POSITION</th>`;
+    }
+    html += `<th>CHANGE</th><th class="grp-end">TOTAL</th></tr></thead><tbody>`;
+
+    const sumSpecs = [
+      { label: 'MAX.', src: stAll, key: 'max' },
+      { label: 'MIN.', src: stAll, key: 'min' },
+      { label: 'MAX. 5Y', src: st5Y, key: 'max' },
+      { label: 'MIN. 5Y', src: st5Y, key: 'min' },
+      { label: 'AVG 13W', src: st13, key: 'avg' }
+    ];
+    sumSpecs.forEach((sp, si) => {
+      html += `<tr class="sum-row sum-${si}"><td class="sticky-col">${sp.label}</td>`;
+      for (let ci = 0; ci < colCount; ci++) {
+        const sub = ci < 25 ? ci % 5 : -1;
+        const isEnd = (ci < 25 && sub === 4) || ci === 26;
+        const v = sp.src[ci][sp.key];
+        html += `<td class="${isEnd ? 'grp-end' : ''}">${sub === 2 ? fmtPct(v) : fmtNum(v)}</td>`;
+      }
+      html += '</tr>';
+    });
+
+    rowMatrix.forEach((cells, rIdx) => {
+      const r = rows[rIdx];
+      const prev = rowMatrix[rIdx + 1] || null;
+      html += `<tr class="data-row" data-r="${rIdx}">`;
+      html += `<td class="sticky-col" data-d="${r.d}">${dayBadge(r.d, r.partial)}${fmtDateRu(r.d)}</td>`;
+
+      for (let ci = 0; ci < colCount; ci++) {
+        const v = cells[ci];
+        const pv = prev ? prev[ci] : null;
+        const isOI = ci >= 25;
+        const sub = isOI ? (ci - 25) : (ci % 5);
+        const isEnd = (!isOI && sub === 4) || ci === 26;
+        const cls = [isEnd ? 'grp-end' : ''];
+
+        if (v === null || v === undefined || Number.isNaN(v)) {
+          cls.push('cell-na');
+          html += `<td class="${cls.join(' ')}" data-r="${rIdx}" data-c="${ci}">—</td>`;
+          continue;
+        }
+
+        const showArr = (!isOI && sub !== 4) || (isOI && sub === 0);
+        let arrHtml = '';
+        if (showArr && pv !== null && pv !== undefined && !Number.isNaN(pv) && v !== pv) {
+          arrHtml = v > pv ? '<span class="arr up">▲</span>' : '<span class="arr dn">▼</span>';
+        }
+
+        let bg = '', txt = '';
+        if (!isOI) {
+          if (sub === 0 || sub === 1 || sub === 3) {
+            cls.push('cell-num'); if (arrHtml) cls.push('has-arr');
+            bg = heatBg(v, stAll[ci].maxAbs, 'std'); txt = fmtNum(v);
+          } else if (sub === 2) {
+            cls.push('cell-pct'); if (arrHtml) cls.push('has-arr');
+            bg = heatBg(v, stAll[ci].maxAbs, 'pct'); txt = fmtPct(v);
+          } else if (sub === 4) {
+            cls.push('cell-netpos');
+            bg = heatBg(v, stAll[ci].maxAbs, 'netpos'); txt = fmtNum(v);
+          }
+        } else {
+          if (sub === 0) {
+            cls.push('cell-num'); if (arrHtml) cls.push('has-arr');
+            bg = heatBg(v, stAll[ci].maxAbs, 'std'); txt = fmtNum(v);
+          } else {
+            cls.push('cell-oi-tot'); txt = fmtNum(v);
+          }
+        }
+        html += `<td class="${cls.join(' ')}"${bg ? ` style="background:${bg}"` : ''} data-r="${rIdx}" data-c="${ci}">${txt}${arrHtml}</td>`;
+      }
+      html += '</tr>';
+    });
+
+    html += '</tbody>';
+    tbl.innerHTML = html;
+
+    const latest = rows[0]?.d ? fmtDateRu(rows[0].d) : '—';
+    const oldest = rows.length ? fmtDateRu(rows[rows.length - 1].d) : '—';
+    const mode = state.meta[sym];
+    const dot = document.getElementById('statusDot');
+    dot.className = 'dot' + (mode === 'live' ? ' live' : '');
+    document.getElementById('statusText').textContent = mode === 'live' ? `CFTC LIVE · ${latest}` : mode === 'file' ? `ФАЙЛ CSV/JSON · ${latest}` : `СНИМОК CFTC · ${latest}`;
+
+    document.getElementById('footReport').innerHTML = `Отчёт: <b>${cfg.reportLabel}</b> · контракт <b>${cfg.unit}</b>`;
+    document.getElementById('footRows').innerHTML = `Отчётов: <b>${rows.length}</b>`;
+    document.getElementById('footSpan').innerHTML = `Период: <b>${oldest} — ${latest}</b>`;
+  }
+
+  /* ================= VIEW SWITCHING ================= */
+  function openOverview(pushHash = true) {
+    state.view = 'overview';
+    tip.style.display = 'none';
+    document.getElementById('viewOverview').classList.remove('hidden');
+    document.getElementById('viewDetail').classList.add('hidden');
+    document.getElementById('btnBack').classList.add('hidden');
+    document.getElementById('detailBadge').classList.add('hidden');
+    document.getElementById('ovHeader').classList.remove('hidden');
+    document.getElementById('groupWrap').classList.remove('hidden');
+    if (pushHash && location.hash !== '#overview') history.replaceState(null, '', '#overview');
+    renderOverview();
+  }
+
+  function openMarket(sym, pushHash = true) {
+    if (!CONFIG[sym]) return;
+    state.view = 'detail';
+    state.sym = sym;
+    tip.style.display = 'none';
+    document.getElementById('viewOverview').classList.add('hidden');
+    document.getElementById('viewDetail').classList.remove('hidden');
+    document.getElementById('btnBack').classList.remove('hidden');
+    document.getElementById('detailBadge').classList.remove('hidden');
+    document.getElementById('ovHeader').classList.add('hidden');
+    document.getElementById('groupWrap').classList.add('hidden');
+    if (pushHash && location.hash !== `#${sym}`) history.pushState(null, '', `#${sym}`);
+    renderDetailTable();
+    document.getElementById('viewDetail').scrollTop = 0;
+  }
+
+  function renderCurrent() {
+    if (state.view === 'overview') renderOverview();
+    else renderDetailTable();
+  }
+
+  /* ================= TOOLTIP ================= */
+  const tip = document.getElementById('tip');
+  function moveTip(e) {
+    tip.style.display = 'block';
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 10, e.clientX + 14);
+    const y = Math.min(window.innerHeight - tip.offsetHeight - 10, e.clientY + 14);
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+
+  document.getElementById('viewOverview').addEventListener('mousemove', e => {
+    const hdr = e.target.closest('th[data-hdr]');
+    if (hdr) {
+      if (hdr.dataset.hdr === 'pct') {
+        tip.innerHTML = `<div class="t-hd">PERCENTILE (52W)</div>
+          <div class="t-note" style="border:none;margin:0;padding:0;color:#cbd5e1;">52-недельный rank-percentile выбранной net position.</div>
+          <div style="margin-top:5px;color:#7dd3fc;">count(net ≤ current) / window × 100</div>`;
+      } else {
+        tip.innerHTML = `<div class="t-hd">Z-SCORE (52W)</div>
+          <div class="t-note" style="border:none;margin:0;padding:0;color:#cbd5e1;">Отклонение текущей net position от 52-недельного среднего.</div>
+          <div style="margin-top:5px;color:#7dd3fc;">(current net − mean₅₂w) / σ₅₂w</div>`;
+      }
+      moveTip(e);
+      return;
+    }
+
+    const td = e.target.closest('td[data-ov][data-sym]');
+    if (!td) { tip.style.display = 'none'; return; }
+    const sym = td.dataset.sym;
+    const cfg = CONFIG[sym];
+    const m = lastOverviewMetrics[sym];
+    if (!m) { tip.style.display = 'none'; return; }
+    const gName = cfg.groups[state.ovGroup];
+    const cls = v => v > 0 ? 't-pos' : v < 0 ? 't-neg' : '';
+
+    if (td.dataset.ov === 'pct') {
+      tip.innerHTML = `<div class="t-hd">${cfg.title} · PERCENTILE</div>
+        <div class="t-row"><span>Группа</span><span>${gName}</span></div>
+        <div class="t-row"><span>Current Net</span><span class="${cls(m.current)}">${fmtSignedNum(m.current)}</span></div>
+        <div class="t-row"><span>count ≤ current</span><span>${m.countLe} / ${m.windowN}</span></div>
+        <div class="t-row"><span>Результат</span><span>${m.percentile.toFixed(1)}%</span></div>
+        <div class="t-note">Период: ${fmtDateRu(m.oldest)} — ${fmtDateRu(m.asOf)}</div>`;
+    } else if (td.dataset.ov === 'z') {
+      tip.innerHTML = `<div class="t-hd">${cfg.title} · Z-SCORE</div>
+        <div class="t-row"><span>Группа</span><span>${gName}</span></div>
+        <div class="t-row"><span>Current Net</span><span class="${cls(m.current)}">${fmtSignedNum(m.current)}</span></div>
+        <div class="t-row"><span>Mean (${m.windowN} отч.)</span><span>${fmtSignedNum(m.mean)}</span></div>
+        <div class="t-row"><span>Std Dev (σ)</span><span>${fmtNum(m.std)}</span></div>
+        <div class="t-row"><span>Z-Score</span><span class="${Math.abs(m.zScore)>=1?'t-hot':'t-pos'}">${fmtZ(m.zScore)}</span></div>
+        <div class="t-note">Период: ${fmtDateRu(m.oldest)} — ${fmtDateRu(m.asOf)}</div>`;
+    } else {
+      tip.innerHTML = `<div class="t-hd">${cfg.title} (${cfg.code})</div>
+        <div class="t-row"><span>Отчёт</span><span>${cfg.shortReport}</span></div>
+        <div class="t-row"><span>${gName} Net</span><span class="${cls(m.current)}">${fmtSignedNum(m.current)}</span></div>
+        <div class="t-row"><span>Последняя дата</span><span>${fmtDateRu(m.asOf)}</span></div>
+        <div class="t-note">Нажмите, чтобы открыть все отчёты ${cfg.title}.</div>`;
+    }
+    moveTip(e);
+  });
+  document.getElementById('viewOverview').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+
+  document.getElementById('cotTable').addEventListener('mousemove', e => {
+    const td = e.target.closest('td[data-r][data-c], td.sticky-col[data-d]');
+    if (!td) { tip.style.display = 'none'; return; }
+    const sym = state.sym;
+    const cfg = CONFIG[sym];
+    if (td.dataset.d) {
+      const r = state.data[sym].find(x => x.d === td.dataset.d);
+      if (!r) return;
+      const [y, m, d] = r.d.split('-').map(Number);
+      const dowName = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      tip.innerHTML = `<div class="t-hd">${cfg.title} · ${fmtDateRu(r.d)} (${dowName})</div>
+        <div class="t-row"><span>Open Interest</span><span>${fmtNum(r.oi)}</span></div>
+        <div class="t-row"><span>OI Change</span><span>${fmtNum(r.oiChg)}</span></div>
+        <div class="t-note">${r.src || 'CFTC Socrata API'}</div>`;
+    } else {
+      const r = state.data[sym][+td.dataset.r];
+      const ci = +td.dataset.c;
+      if (!r) return;
+      const prev = state.data[sym][+td.dataset.r + 1];
+      if (ci >= 25) {
+        tip.innerHTML = `<div class="t-hd">OPEN INTEREST · ${fmtDateRu(r.d)}</div>
+          <div class="t-row"><span>Total</span><span>${fmtNum(r.oi)}</span></div>
+          <div class="t-row"><span>Change</span><span>${fmtNum(r.oiChg)}</span></div>
+          <div class="t-note">${prev ? 'Δ к отчёту ' + fmtDateRu(prev.d) : 'Базовый срез'}</div>`;
+      } else {
+        const gi = Math.floor(ci / 5);
+        const g = r.g[gi] || [null, null, null, null];
+        const pct = calcNetPct(g[3], r.oi);
+        const cls = v => v > 0 ? 't-pos' : v < 0 ? 't-neg' : '';
+        tip.innerHTML = `<div class="t-hd">${cfg.groups[gi]} · ${fmtDateRu(r.d)}</div>
+          <div class="t-row"><span>Long Change</span><span class="${cls(g[0])}">${fmtNum(g[0])}</span></div>
+          <div class="t-row"><span>Short Change</span><span class="${cls(g[1])}">${fmtNum(g[1])}</span></div>
+          <div class="t-row"><span>Net Change</span><span class="${cls(g[2])}">${fmtNum(g[2])}</span></div>
+          <div class="t-row"><span>Net Position</span><span class="${cls(g[3])}">${fmtNum(g[3])}</span></div>
+          <div class="t-row"><span>Net / OI %</span><span>${pct !== null ? pct.toFixed(2) + '%' : '—'}</span></div>
+          <div class="t-note">${r.partial && g[3] === null ? 'Не опубликовано в быстром снимке — нажмите «Обновить».' : (prev ? 'Δ к отчёту ' + fmtDateRu(prev.d) : (r.src || 'CFTC'))}</div>`;
+      }
+    }
+    moveTip(e);
+  });
+  document.getElementById('cotTable').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+
+  /* ================= TOAST ================= */
+  let toastTimer = null;
+  function toast(msg, ms = 3200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /* ================= SOCRATA API ================= */
+  function pickNum(obj, ...keys) {
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+        const v = Number(obj[k]);
+        if (!Number.isNaN(v)) return Math.round(v);
+      }
+    }
+    return 0;
+  }
+
+  function normalizeSocrata(rows, kind) {
+    const sorted = rows
+      .filter(r => r.report_date_as_yyyy_mm_dd)
+      .sort((a, b) => a.report_date_as_yyyy_mm_dd.localeCompare(b.report_date_as_yyyy_mm_dd));
+
+    const out = [];
+    let prev = null;
+    for (const r of sorted) {
+      const d = r.report_date_as_yyyy_mm_dd.slice(0, 10);
+      const oi = pickNum(r, 'open_interest_all');
+      const raw = kind === 'tff' ? [
+        [pickNum(r,'dealer_positions_long_all'), pickNum(r,'dealer_positions_short_all')],
+        [pickNum(r,'asset_mgr_positions_long'), pickNum(r,'asset_mgr_positions_short')],
+        [pickNum(r,'lev_money_positions_long'), pickNum(r,'lev_money_positions_short')],
+        [pickNum(r,'other_rept_positions_long'), pickNum(r,'other_rept_positions_short')],
+        [pickNum(r,'nonrept_positions_long_all'), pickNum(r,'nonrept_positions_short_all')]
+      ] : [
+        [pickNum(r,'prod_merc_positions_long'), pickNum(r,'prod_merc_positions_short')],
+        [pickNum(r,'swap_positions_long_all'), pickNum(r,'swap__positions_short_all','swap_positions_short_all')],
+        [pickNum(r,'m_money_positions_long_all'), pickNum(r,'m_money_positions_short_all')],
+        [pickNum(r,'other_rept_positions_long'), pickNum(r,'other_rept_positions_short')],
+        [pickNum(r,'nonrept_positions_long_all'), pickNum(r,'nonrept_positions_short_all')]
+      ];
+      const g = raw.map(([lg, sh], i) => {
+        const net = lg - sh;
+        if (!prev) return [null, null, null, net];
+        const [plg, psh] = prev.raw[i];
+        return [lg - plg, sh - psh, net - (plg - psh), net];
+      });
+      const item = { d, oi, oiChg: prev ? oi - prev.oi : null, g, raw, src: 'CFTC Socrata API (Live)' };
+      out.push(item);
+      prev = item;
+    }
+    return out.reverse().map(({ raw, ...rest }) => rest);
+  }
+
+  async function fetchSymbolLive(sym) {
+    const cfg = CONFIG[sym];
+    const query = `?$where=${encodeURIComponent(`cftc_contract_market_code='${cfg.code}'`)}&$order=${encodeURIComponent('report_date_as_yyyy_mm_dd DESC')}&$limit=320`;
+    const urls = [
+      `https://publicreporting.cftc.gov/resource/${cfg.dataset}.json${query}`,
+      `https://publicreportinghub.cftc.gov/resource/${cfg.dataset}.json${query}`
+    ];
+    let lastErr = null;
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!Array.isArray(json) || !json.length) throw new Error('Пустой ответ');
+        const normalized = normalizeSocrata(json, cfg.kind);
+        state.data[sym] = normalized;
+        state.meta[sym] = 'live';
+        state.updatedAt = new Date().toISOString();
+        saveCache();
+        return normalized[0].d;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('API unavailable');
+  }
+
+  async function syncAll(silent = false) {
+    const btn = document.getElementById('btnSync');
+    const log = document.getElementById('syncLog');
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    const results = [];
+    let okCount = 0;
+    try {
+      for (const s of ORDER) {
+        try {
+          const dt = await fetchSymbolLive(s);
+          results.push(`${s}: ✓ до ${fmtDateRu(dt)}`);
+          okCount++;
+        } catch (e) {
+          results.push(`${s}: ✗ ${e.message}`);
+        }
+      }
+      renderCurrent();
+      if (log) log.textContent = results.join('  |  ');
+      if (!silent) {
+        if (okCount === 0) document.getElementById('statusDot').className = 'dot err';
+        toast(okCount ? 'Обновлено: ' + results.join(', ') : 'API CFTC недоступен (CORS/сеть). Используйте импорт CSV или GitHub Actions.', 4500);
+      }
+      return results;
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('spinning');
+    }
+  }
+
+  async function tryLocalBundle() {
+    try {
+      const res = await fetch('./data/cot_data.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const bundle = await res.json();
+      if (!bundle?.data) return;
+      let changed = false;
+      for (const s of ORDER) {
+        const arr = bundle.data[s];
+        if (Array.isArray(arr) && arr.length && arr[0].d >= (state.data[s][0]?.d || '')) {
+          state.data[s] = arr;
+          state.meta[s] = 'live';
+          changed = true;
+        }
+      }
+      if (changed) { saveCache(); renderCurrent(); }
+    } catch {}
+  }
+
+  /* ================= CSV / JSON IMPORT ================= */
+  function parseCsvLine(line) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { q = !q; continue; }
+      if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function handleImportFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result).trim();
+        if (text.startsWith('{') || text.startsWith('[')) {
+          const obj = JSON.parse(text);
+          if (obj.data && (obj.data.EUR || obj.data.GBP || obj.data.XAU)) {
+            for (const s of ORDER) {
+              if (Array.isArray(obj.data[s]) && obj.data[s].length) {
+                state.data[s] = obj.data[s];
+                state.meta[s] = 'file';
+              }
+            }
+          } else if (Array.isArray(obj)) {
+            state.data[state.sym] = obj;
+            state.meta[state.sym] = 'file';
+          }
+          saveCache(); renderCurrent();
+          toast('JSON импортирован — обзор и таблицы обновлены');
+          return;
+        }
+
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const header = parseCsvLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, '_'));
+        const idx = name => header.findIndex(h => h.includes(name));
+        const iDate = header.findIndex(h => h.includes('report_date') || h === 'date');
+        const iCode = header.findIndex(h => h.includes('cftc_contract_market_code'));
+        if (iDate < 0) throw new Error('Не найдена колонка даты');
+
+        const map = { EUR: [], GBP: [], XAU: [] };
+        for (let li = 1; li < lines.length; li++) {
+          const cols = parseCsvLine(lines[li]);
+          const code = iCode >= 0 ? cols[iCode].padStart(6, '0') : CONFIG[state.sym].code;
+          const target = code === '099741' ? 'EUR' : code === '096742' ? 'GBP' : code === '088691' ? 'XAU' : null;
+          if (!target) continue;
+          const rawDate = cols[iDate];
+          const iso = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : rawDate;
+          map[target].push({
+            report_date_as_yyyy_mm_dd: iso,
+            open_interest_all: cols[idx('open_interest')],
+            dealer_positions_long_all: cols[idx('dealer_positions_long')],
+            dealer_positions_short_all: cols[idx('dealer_positions_short')],
+            asset_mgr_positions_long: cols[idx('asset_mgr_positions_long')],
+            asset_mgr_positions_short: cols[idx('asset_mgr_positions_short')],
+            lev_money_positions_long: cols[idx('lev_money_positions_long')],
+            lev_money_positions_short: cols[idx('lev_money_positions_short')],
+            prod_merc_positions_long: cols[idx('prod_merc_positions_long')],
+            prod_merc_positions_short: cols[idx('prod_merc_positions_short')],
+            swap_positions_long_all: cols[idx('swap_positions_long')],
+            swap__positions_short_all: cols[header.findIndex(h => h.includes('swap') && h.includes('short'))],
+            m_money_positions_long_all: cols[idx('m_money_positions_long')],
+            m_money_positions_short_all: cols[idx('m_money_positions_short')],
+            other_rept_positions_long: cols[idx('other_rept_positions_long')],
+            other_rept_positions_short: cols[idx('other_rept_positions_short')],
+            nonrept_positions_long_all: cols[idx('nonrept_positions_long')],
+            nonrept_positions_short_all: cols[idx('nonrept_positions_short')]
+          });
+        }
+        const imported = [];
+        for (const s of ORDER) {
+          if (map[s].length) {
+            state.data[s] = normalizeSocrata(map[s], CONFIG[s].kind);
+            state.meta[s] = 'file';
+            imported.push(`${s}:${map[s].length}`);
+          }
+        }
+        if (!imported.length) throw new Error('Не найдены коды 099741 / 096742 / 088691');
+        saveCache(); renderCurrent();
+        toast('Импортировано CSV: ' + imported.join(', '));
+      } catch (e) {
+        toast('Ошибка импорта: ' + e.message, 4500);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ================= SCHEDULE & AUTO-POLL ================= */
+  let lastPolledRelease = null;
+  function tickClock() {
+    const now = new Date();
+    const cal = buildReleaseCalendar(now, 18);
+    const next = cal[0];
+    if (!next) return;
+    const diff = next.utc.getTime() - now.getTime();
+    const abs = Math.max(0, Math.floor(diff / 1000));
+    const dd = Math.floor(abs / 86400);
+    const hh = Math.floor((abs % 86400) / 3600);
+    const mm = Math.floor((abs % 3600) / 60);
+    const ss = abs % 60;
+    const left = dd > 0 ? `${dd}д ${pad(hh)}ч ${pad(mm)}м` : `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+    document.getElementById('nextRel').innerHTML = `СЛЕД.: <b>${formatKyiv(next.utc)} КИЕВ</b> · ${left}`;
+
+    if (diff <= 0 && diff > -600000 && lastPolledRelease !== next.date && !state.polling) {
+      lastPolledRelease = next.date;
+      startReleasePoll(next.asOf);
+    }
+  }
+
+  function startReleasePoll(expectedAsOf) {
+    state.polling = true;
+    let tries = 0;
+    toast(`Релиз CFTC (${fmtDateRu(expectedAsOf)}) — опрос API для EUR, GBP и XAU...`);
+    const timer = setInterval(async () => {
+      tries++;
+      await syncAll(true);
+      const allFresh = ORDER.every(s => (state.data[s][0]?.d || '') >= expectedAsOf);
+      if (allFresh || tries >= 12) {
+        clearInterval(timer);
+        state.polling = false;
+        if (allFresh) toast(`Поступил свежий отчёт CFTC (${fmtDateRu(expectedAsOf)}) — обзор и таблицы обновлены`);
+      }
+    }, 60000);
+  }
+
+  function renderCalendar() {
+    const cal = buildReleaseCalendar(new Date(), 20);
+    document.getElementById('calGrid').innerHTML = cal.map((c, i) => `
+      <div class="cal-item ${i === 0 ? 'next' : ''}">
+        <div>
+          <div>${formatKyiv(c.utc)}</div>
+          <div style="color:#657181;font-size:9px;">позиции: ${fmtDateRu(c.asOf)}</div>
+        </div>
+        <div class="note">${c.note}</div>
+      </div>`).join('');
+  }
+
+  /* ================= EVENTS ================= */
+  document.getElementById('ovBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr.ov-row[data-sym]');
+    if (tr) openMarket(tr.dataset.sym);
+  });
+
+  document.getElementById('btnBack').addEventListener('click', () => openOverview());
+
+  document.getElementById('groupSelect').addEventListener('change', e => {
+    state.ovGroup = +e.target.value;
+    saveCache();
+    renderOverview();
+  });
+
+  document.getElementById('btnSync').addEventListener('click', () => syncAll(false));
+  document.getElementById('btnSyncAll').addEventListener('click', () => syncAll(false));
+
+  const modalBg = document.getElementById('modalBg');
+  document.getElementById('btnModal').addEventListener('click', () => { renderCalendar(); modalBg.classList.add('open'); });
+  document.getElementById('btnModalClose').addEventListener('click', () => modalBg.classList.remove('open'));
+  modalBg.addEventListener('click', e => { if (e.target === modalBg) modalBg.classList.remove('open'); });
+
+  document.querySelectorAll('.m-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.m-tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.m-pane').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('mp-' + t.dataset.mt).classList.add('active');
+    });
+  });
+
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('fileInput');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) handleImportFile(e.dataTransfer.files[0]); });
+  fi.addEventListener('change', () => { if (fi.files[0]) handleImportFile(fi.files[0]); });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const payload = state.view === 'overview'
+      ? { exportedAt: new Date().toISOString(), data: state.data }
+      : { exportedAt: new Date().toISOString(), symbol: state.sym, rows: state.data[state.sym] };
+    const name = state.view === 'overview'
+      ? `cot_all_${state.data.EUR[0]?.d || 'latest'}.json`
+      : `cot_${state.sym}_${state.data[state.sym][0]?.d || 'latest'}.json`;
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('btnResetCache').addEventListener('click', () => {
+    localStorage.removeItem(CACHE_KEY);
+    state.data = JSON.parse(JSON.stringify(SEED_DATA));
+    state.meta = { EUR: 'seed', GBP: 'seed', XAU: 'seed' };
+    state.ovGroup = 2;
+    document.getElementById('groupSelect').value = '2';
+    renderCurrent();
+    toast('Сброшено к встроенным снимкам CFTC (до 16.12.2026)');
+  });
+
+  window.copyEl = id => {
+    navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => toast('Скопировано в буфер'));
+  };
+
+  window.addEventListener('popstate', () => {
+    const h = location.hash.replace('#', '').toUpperCase();
+    if (CONFIG[h]) openMarket(h, false);
+    else openOverview(false);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'Escape') {
+      if (modalBg.classList.contains('open')) modalBg.classList.remove('open');
+      else if (state.view === 'detail') openOverview();
+      return;
+    }
+    if (e.key === '0' || e.key === 'Backspace') {
+      if (state.view === 'detail' && !modalBg.classList.contains('open')) { e.preventDefault(); openOverview(); }
+    }
+    if (e.key === '1') openMarket('EUR');
+    if (e.key === '2') openMarket('GBP');
+    if (e.key === '3') openMarket('XAU');
+    if (e.key.toLowerCase() === 'r') syncAll(false);
+  });
+
+  // Boot
+  loadCache();
+  document.getElementById('groupSelect').value = String(state.ovGroup);
+  const initHash = location.hash.replace('#', '').toUpperCase();
+  if (CONFIG[initHash]) openMarket(initHash, false);
+  else openOverview(false);
+  tickClock();
+  setInterval(tickClock, 1000);
+  tryLocalBundle();
+})();
+</script>
+</body>
+</html>
