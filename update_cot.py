@@ -6,6 +6,7 @@ SOURCES = {
     "EUR": ("gpe5-46if", "099741", "tff"),
     "GBP": ("gpe5-46if", "096742", "tff"),
     "XAU": ("72hh-3qpy", "088691", "disagg"),
+    "NDX": ("gpe5-46if", "209742", "tff"),
 }
 
 HEADERS = {
