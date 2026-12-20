@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>COT Terminal · Overview · EUR · GBP · XAU</title>
+<title>COT Terminal · Overview · EUR · GBP · XAU · NDX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -893,7 +893,7 @@
     </div>
 
     <div class="actions">
-      <button class="btn" id="btnSync" title="Загрузить 320 последних отчётов EUR, GBP и XAU из CFTC Socrata API">
+      <button class="btn" id="btnSync" title="Загрузить 320 последних отчётов EUR, GBP, XAU и NDX">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         Обновить
       </button>
@@ -945,12 +945,12 @@
   <footer class="footer">
     <div class="f-left" id="footLeft">
       <span id="footReport">Отчёт: <b>TFF &amp; Disaggregated · Futures Only</b></span>
-      <span id="footRows">Инструменты: <b>EUR · GBP · XAU</b></span>
+      <span id="footRows">Инструменты: <b>EUR · GBP · XAU · NDX</b></span>
       <span id="footSpan">Срез: <b>16.12.2026</b></span>
       <span id="footNote">ПН→Ср 22:30 Киев · СР→Пт 22:30 Киев</span>
     </div>
     <div class="f-right" id="footKeys">
-      Клавиши: <b>1</b> EUR · <b>2</b> GBP · <b>3</b> XAU · <b>Esc</b> обзор · <b>R</b> обновить
+      Клавиши: <b>1</b> EUR · <b>2</b> GBP · <b>3</b> XAU · <b>4</b> NDX · <b>Esc</b> обзор · <b>R</b> обновить
     </div>
   </footer>
 </div>
@@ -973,10 +973,10 @@
       <div class="m-pane active" id="mp-sync">
         <div class="info-box">
           Прямое подключение к официальному открытому API CFTC (Socrata, без ключей):<br />
-          • <b>EUR (099741) &amp; GBP (096742)</b> — TFF Futures Only: <code>publicreporting.cftc.gov/resource/gpe5-46if.json</code><br />
+          • <b>EUR (099741), GBP (096742) &amp; NDX (209742)</b> — TFF Futures Only: <code>publicreporting.cftc.gov/resource/gpe5-46if.json</code><br />
           • <b>XAU (088691)</b> — Disaggregated Futures Only: <code>publicreporting.cftc.gov/resource/72hh-3qpy.json</code><br />
           • Резервное зеркало: <code>publicreportinghub.cftc.gov/resource/...</code><br />
-          <span style="color:#8c99a8;font-size:10.5px;">Кнопка «Обновить» загружает до 320 последних отчётов для всех 3 инструментов (~5.5+ лет), пересчитывает <b>52W Percentile</b>, <b>52W Z-Score</b>, <code>Long Δ</code>, <code>Short Δ</code>, <code>Net Δ</code> и <code>MAX. 5Y / MIN. 5Y / AVG 13W</code>, кэшируя всё в <code>localStorage</code>. Встроенный автоопрос срабатывает в момент выхода релиза (Ср/Пт 22:30 Киев).</span>
+          <span style="color:#8c99a8;font-size:10.5px;">Кнопка «Обновить» сначала сверяет <code>data/cot_data.json</code> с GitHub, затем опрашивает API CFTC (до 320 отчётов), пересчитывает <b>52W Percentile</b>, <b>52W Z-Score</b>, <code>Long Δ</code>, <code>Short Δ</code>, <code>Net Δ</code> и <code>MAX. 5Y / MIN. 5Y / AVG 13W</code>.</span>
         </div>
 
         <div class="dropzone" id="dropzone">
@@ -985,7 +985,7 @@
         </div>
 
         <div class="row-actions">
-          <button class="btn" id="btnSyncAll">Обновить все 3 инструмента (API)</button>
+          <button class="btn" id="btnSyncAll">Обновить все 4 инструмента (API)</button>
           <button class="btn" id="btnExportJson">Экспорт JSON</button>
           <button class="btn" id="btnResetCache">Сбросить кэш к встроенным данным</button>
         </div>
@@ -1003,122 +1003,18 @@
 
       <div class="m-pane" id="mp-py">
         <div class="info-box">
-          Чтобы дашборд (включая обзор <code>PERCENTILE</code> и <code>Z-SCORE</code>) обновлялся автоматически 24/7 на <b>GitHub Pages</b>, положите рядом скрипт <code>update_cot.py</code> и workflow <code>.github/workflows/cot.yml</code>. При открытии страница сама читает <code>./data/cot_data.json</code> и мгновенно пересчитывает оба показателя.
+          Дашборд автоматически читает <code>./data/cot_data.json</code>, который обновляет GitHub Actions. В вашем файле <code>update_cot.py</code> в репозитории уже настроен резервный источник с ZIP-архивами <code>www.cftc.gov</code> — достаточно добавить строку <code>"NDX": ("gpe5-46if", "209742", "tff")</code> в словарь <code>SOURCES</code>.
         </div>
         <div class="row-actions" style="margin-bottom:4px;">
-          <b>update_cot.py</b>
+          <b>SOURCES в update_cot.py</b>
           <button class="btn" onclick="copyEl('codePy')">Копировать</button>
         </div>
-        <pre class="code-blk" id="codePy">import json, urllib.request, urllib.parse
-from datetime import datetime, timezone
-
-SOURCES = {
+        <pre class="code-blk" id="codePy">SOURCES = {
     "EUR": ("gpe5-46if", "099741", "tff"),
     "GBP": ("gpe5-46if", "096742", "tff"),
     "XAU": ("72hh-3qpy", "088691", "disagg"),
-}
-
-def fetch_cftc(dataset, code, limit=320):
-    params = urllib.parse.urlencode({
-        "$where": f"cftc_contract_market_code='{code}'",
-        "$order": "report_date_as_yyyy_mm_dd DESC",
-        "$limit": limit,
-    })
-    for host in ("publicreporting.cftc.gov", "publicreportinghub.cftc.gov"):
-        url = f"https://{host}/resource/{dataset}.json?{params}"
-        req = urllib.request.Request(url, headers={"User-Agent": "COT-Matrix/2.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except Exception:
-            continue
-    raise RuntimeError(f"Failed to fetch {dataset}/{code}")
-
-def num(r, *keys):
-    for k in keys:
-        if k in r and r[k] not in (None, ""):
-            return int(round(float(r[k])))
-    return 0
-
-def normalize(rows, kind):
-    rows = sorted(rows, key=lambda r: r["report_date_as_yyyy_mm_dd"][:10])
-    out = []
-    prev = None
-    for r in rows:
-        dt = r["report_date_as_yyyy_mm_dd"][:10]
-        oi = num(r, "open_interest_all")
-        if kind == "tff":
-            gs = [
-                (num(r,"dealer_positions_long_all"), num(r,"dealer_positions_short_all")),
-                (num(r,"asset_mgr_positions_long"), num(r,"asset_mgr_positions_short")),
-                (num(r,"lev_money_positions_long"), num(r,"lev_money_positions_short")),
-                (num(r,"other_rept_positions_long"), num(r,"other_rept_positions_short")),
-                (num(r,"nonrept_positions_long_all"), num(r,"nonrept_positions_short_all")),
-            ]
-        else:
-            gs = [
-                (num(r,"prod_merc_positions_long"), num(r,"prod_merc_positions_short")),
-                (num(r,"swap_positions_long_all"), num(r,"swap__positions_short_all","swap_positions_short_all")),
-                (num(r,"m_money_positions_long_all"), num(r,"m_money_positions_short_all")),
-                (num(r,"other_rept_positions_long"), num(r,"other_rept_positions_short")),
-                (num(r,"nonrept_positions_long_all"), num(r,"nonrept_positions_short_all")),
-            ]
-        groups = []
-        for idx, (lg, sh) in enumerate(gs):
-            net = lg - sh
-            if prev:
-                plg, psh = prev["raw"][idx]
-                groups.append([lg - plg, sh - psh, net - (plg - psh), net])
-            else:
-                groups.append([None, None, None, net])
-        oi_chg = oi - prev["oi"] if prev else None
-        out.append({"d": dt, "oi": oi, "oiChg": oi_chg, "g": groups, "raw": gs})
-        prev = out[-1]
-    for item in out:
-        item.pop("raw", None)
-    return list(reversed(out))
-
-bundle = {"updatedAt": datetime.now(timezone.utc).isoformat(), "data": {}}
-for sym, (ds, code, kind) in SOURCES.items():
-    bundle["data"][sym] = normalize(fetch_cftc(ds, code), kind)
-
-with open("data/cot_data.json", "w", encoding="utf-8") as f:
-    json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
-print("Updated:", bundle["updatedAt"])</pre>
-
-        <div class="row-actions" style="margin-top:12px;margin-bottom:4px;">
-          <b>.github/workflows/cot.yml</b>
-          <button class="btn" onclick="copyEl('codeYml')">Копировать</button>
-        </div>
-        <pre class="code-blk" id="codeYml">name: Update COT (Wed &amp; Fri)
-on:
-  schedule:
-    # 15:30 ET = 19:30 UTC (EDT) / 20:30 UTC (EST)
-    - cron: '35,50 19,20 * * 3,5'
-    - cron: '10 21 * * 3,5'
-    # Резерв для праздничных переносов на понедельник (напр. 4 янв 2027)
-    - cron: '40 20 * * 1'
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: |
-          mkdir -p data
-          python update_cot.py
-      - run: |
-          git config user.name "cot-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add data/cot_data.json
-          git diff --staged --quiet || (git commit -m "chore: update COT $(date -u +%F)" &amp;&amp; git push)</pre>
+    "NDX": ("gpe5-46if", "209742", "tff"),
+}</pre>
       </div>
     </div>
   </div>
@@ -1128,7 +1024,7 @@ jobs:
 (() => {
   'use strict';
 
-  const ORDER = ['EUR', 'GBP', 'XAU'];
+  const ORDER = ['EUR', 'GBP', 'XAU', 'NDX'];
 
   const CONFIG = {
     EUR: {
@@ -1184,10 +1080,28 @@ jobs:
         'NON-REPORTABLE'
       ],
       unit: '100 oz'
+    },
+    NDX: {
+      title: 'NASDAQ MINI',
+      exchange: 'CME',
+      sector: 'INDICES',
+      code: '209742',
+      dataset: 'gpe5-46if',
+      kind: 'tff',
+      shortReport: 'TFF · FUTURES ONLY',
+      reportLabel: 'TFF · Futures Only (gpe5-46if)',
+      groups: [
+        'DEALER/INTERMEDIARY',
+        'ASSET MANAGER',
+        'LEVERAGED FUNDS',
+        'OTHER REPORTABLES',
+        'NON-REPORTABLE'
+      ],
+      unit: '$20 × NDX'
     }
   };
 
-  /* Real verified CFTC snapshots through 2026-12-16 */
+  /* Verified CFTC snapshots through 2026-12-16 (NDX populates from data/cot_data.json / live API) */
   const SEED_DATA = {
     EUR: [
       { d:'2026-12-16', oi:846693, oiChg:-162302, src:'CFTC · Tradingster / FinSource / MarketBulls', g:[ [16556,10773,5783,-190456], [-2347,1881,-4228,241819], [-6341,-3555,-2786,-79224], [-121,2895,-3016,-9971], [935,-3312,4247,37832] ] },
@@ -1275,7 +1189,8 @@ jobs:
       { d:'2026-07-07', oi:371776, oiChg:2235, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-3940,-20986], [null,null,2728,-201296], [364,4294,-3930,116161], [null,null,4157,78085], [null,null,985,28036] ] },
       { d:'2026-06-30', oi:369541, oiChg:17374, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,-7710,-17046], [null,null,-7956,-204024], [3475,-1221,4696,120091], [null,null,7984,73928], [null,null,2986,27051] ] },
       { d:'2026-06-23', oi:352167, oiChg:null, src:'CFTC · FuturesBench / SIROS', g:[ [null,null,7711,-9336], [null,null,-5552,-196068], [null,null,1674,115395], [null,null,-555,65944], [null,null,-3278,24065] ] }
-    ]
+    ],
+    NDX: []
   };
 
   /* Confirmed holiday shifts from CFTC 2026–2027 twice-weekly schedule */
@@ -1290,13 +1205,13 @@ jobs:
     { date: '2027-12-27', asOf: '2027-12-22', note: 'Рождество' }
   ];
 
-  const CACHE_KEY = 'cot_matrix_cache_v3';
+  const CACHE_KEY = 'cot_matrix_cache_v4';
   let state = {
-    view: 'overview', // 'overview' | 'detail'
+    view: 'overview',
     sym: 'EUR',
-    ovGroup: 2, // default: Leveraged Funds (EUR/GBP) & Managed Money (XAU)
+    ovGroup: 2,
     data: JSON.parse(JSON.stringify(SEED_DATA)),
-    meta: { EUR: 'seed', GBP: 'seed', XAU: 'seed' },
+    meta: { EUR: 'seed', GBP: 'seed', XAU: 'seed', NDX: 'seed' },
     updatedAt: null,
     polling: false
   };
@@ -1332,7 +1247,6 @@ jobs:
     } catch {}
   }
 
-  /* Timezone helper: America/New_York 15:30 -> UTC -> Europe/Kyiv */
   function nyTimeToUtc(y, m, d, hh, mm) {
     const naive = Date.UTC(y, m - 1, d, hh, mm, 0);
     const fmt = new Intl.DateTimeFormat('en-US', {
@@ -1407,7 +1321,6 @@ jobs:
     return `${d}.${m}.${y}`;
   }
 
-  /* 52-week rolling window (364 calendar days — accurate even with twice-weekly releases) */
   function calcMetrics52w(rows, groupIdx) {
     if (!rows || !rows.length) return null;
     const latestMs = Date.parse(rows[0].d + 'T00:00:00Z');
@@ -1424,11 +1337,9 @@ jobs:
     const vals = validPairs.map(p => p.v);
     const windowN = vals.length;
 
-    // Formula: Percentile = count(net <= current net) / window * 100
     const countLe = vals.filter(v => v <= current).length;
     const percentile = (countLe / windowN) * 100;
 
-    // Formula: Z-Score = (current net - mean_52w) / std_52w
     const mean = vals.reduce((a, b) => a + b, 0) / windowN;
     const variance = vals.reduce((a, b) => a + (b - mean) * (b - mean), 0) / windowN;
     const std = Math.sqrt(variance);
@@ -1441,7 +1352,6 @@ jobs:
     return { current, asOf, oldest, windowN, countLe, percentile, mean, std, zScore, spanWeeks };
   }
 
-  /* ================= RENDER OVERVIEW ================= */
   let lastOverviewMetrics = {};
 
   function renderOverview() {
@@ -1525,7 +1435,6 @@ jobs:
       }
     }
 
-    // Status & footer in overview mode
     const allLive = ORDER.every(s => state.meta[s] === 'live');
     const anyFile = ORDER.some(s => state.meta[s] === 'file');
     const dot = document.getElementById('statusDot');
@@ -1534,12 +1443,11 @@ jobs:
     const latestDisp = latestAll ? fmtDateRu(latestAll) : '—';
     stxt.textContent = allLive ? `CFTC LIVE · ${latestDisp}` : anyFile ? `ФАЙЛ CSV/JSON · ${latestDisp}` : `СНИМОК CFTC · ${latestDisp}`;
 
-    document.getElementById('footReport').innerHTML = `Отчёт: <b>TFF (EUR/GBP) &amp; Disaggregated (XAU) · Futures Only</b>`;
+    document.getElementById('footReport').innerHTML = `Отчёт: <b>TFF (EUR/GBP/NDX) &amp; Disaggregated (XAU) · Futures Only</b>`;
     document.getElementById('footRows').innerHTML = `Группа: <b>${CONFIG.EUR.groups[gIdx].split('/')[0]} / ${CONFIG.XAU.groups[gIdx].split('/')[0]}</b>`;
     document.getElementById('footSpan').innerHTML = `Срез: <b>${latestDisp}</b>`;
   }
 
-  /* ================= RENDER DETAIL MATRIX ================= */
   function dayBadge(iso, partial) {
     const [y, m, d] = iso.split('-').map(Number);
     const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -1705,7 +1613,6 @@ jobs:
     document.getElementById('footSpan').innerHTML = `Период: <b>${oldest} — ${latest}</b>`;
   }
 
-  /* ================= VIEW SWITCHING ================= */
   function openOverview(pushHash = true) {
     state.view = 'overview';
     tip.style.display = 'none';
@@ -1740,7 +1647,6 @@ jobs:
     else renderDetailTable();
   }
 
-  /* ================= TOOLTIP ================= */
   const tip = document.getElementById('tip');
   function moveTip(e) {
     tip.style.display = 'block';
@@ -1843,7 +1749,6 @@ jobs:
   });
   document.getElementById('cotTable').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
 
-  /* ================= TOAST ================= */
   let toastTimer = null;
   function toast(msg, ms = 3200) {
     const el = document.getElementById('toast');
@@ -1853,7 +1758,6 @@ jobs:
     toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
 
-  /* ================= SOCRATA API ================= */
   function pickNum(obj, ...keys) {
     for (const k of keys) {
       if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
@@ -1935,6 +1839,7 @@ jobs:
     const results = [];
     let okCount = 0;
     try {
+      const fromBundle = await tryLocalBundle();
       for (const s of ORDER) {
         try {
           const dt = await fetchSymbolLive(s);
@@ -1945,10 +1850,15 @@ jobs:
         }
       }
       renderCurrent();
-      if (log) log.textContent = results.join('  |  ');
+      if (log) log.textContent = results.join('  |  ') + (fromBundle ? '  |  data/cot_data.json: ✓' : '');
       if (!silent) {
-        if (okCount === 0) document.getElementById('statusDot').className = 'dot err';
-        toast(okCount ? 'Обновлено: ' + results.join(', ') : 'API CFTC недоступен (CORS/сеть). Используйте импорт CSV или GitHub Actions.', 4500);
+        if (okCount === 0 && !fromBundle) document.getElementById('statusDot').className = 'dot err';
+        const msg = okCount
+          ? 'Обновлено: ' + results.join(', ')
+          : fromBundle
+            ? 'API CFTC временно недоступен — загружена база data/cot_data.json с GitHub'
+            : 'API CFTC недоступен (503/CORS/сеть). Попробуйте позже.';
+        toast(msg, 4500);
       }
       return results;
     } finally {
@@ -1960,23 +1870,36 @@ jobs:
   async function tryLocalBundle() {
     try {
       const res = await fetch('./data/cot_data.json', { cache: 'no-store' });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const bundle = await res.json();
-      if (!bundle?.data) return;
+      if (!bundle?.data) return false;
       let changed = false;
       for (const s of ORDER) {
         const arr = bundle.data[s];
-        if (Array.isArray(arr) && arr.length && arr[0].d >= (state.data[s][0]?.d || '')) {
+        if (!Array.isArray(arr) || !arr.length) continue;
+        const cur = state.data[s] || [];
+        if (!cur.length || arr[0].d >= cur[0].d) {
           state.data[s] = arr;
-          state.meta[s] = 'live';
-          changed = true;
+        } else {
+          const map = new Map();
+          for (const r of arr) if (r && r.d) map.set(r.d, r);
+          for (const r of cur) if (r && r.d && !map.has(r.d)) map.set(r.d, r);
+          state.data[s] = Array.from(map.values()).sort((a, b) => b.d.localeCompare(a.d));
         }
+        state.meta[s] = 'live';
+        changed = true;
       }
-      if (changed) { saveCache(); renderCurrent(); }
-    } catch {}
+      if (changed) {
+        state.updatedAt = bundle.updatedAt || new Date().toISOString();
+        saveCache();
+        renderCurrent();
+      }
+      return changed;
+    } catch {
+      return false;
+    }
   }
 
-  /* ================= CSV / JSON IMPORT ================= */
   function parseCsvLine(line) {
     const out = []; let cur = '', q = false;
     for (let i = 0; i < line.length; i++) {
@@ -1996,7 +1919,7 @@ jobs:
         const text = String(reader.result).trim();
         if (text.startsWith('{') || text.startsWith('[')) {
           const obj = JSON.parse(text);
-          if (obj.data && (obj.data.EUR || obj.data.GBP || obj.data.XAU)) {
+          if (obj.data && ORDER.some(s => Array.isArray(obj.data[s]))) {
             for (const s of ORDER) {
               if (Array.isArray(obj.data[s]) && obj.data[s].length) {
                 state.data[s] = obj.data[s];
@@ -2019,11 +1942,11 @@ jobs:
         const iCode = header.findIndex(h => h.includes('cftc_contract_market_code'));
         if (iDate < 0) throw new Error('Не найдена колонка даты');
 
-        const map = { EUR: [], GBP: [], XAU: [] };
+        const map = { EUR: [], GBP: [], XAU: [], NDX: [] };
         for (let li = 1; li < lines.length; li++) {
           const cols = parseCsvLine(lines[li]);
           const code = iCode >= 0 ? cols[iCode].padStart(6, '0') : CONFIG[state.sym].code;
-          const target = code === '099741' ? 'EUR' : code === '096742' ? 'GBP' : code === '088691' ? 'XAU' : null;
+          const target = code === '099741' ? 'EUR' : code === '096742' ? 'GBP' : code === '088691' ? 'XAU' : code === '209742' ? 'NDX' : null;
           if (!target) continue;
           const rawDate = cols[iDate];
           const iso = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : rawDate;
@@ -2056,7 +1979,7 @@ jobs:
             imported.push(`${s}:${map[s].length}`);
           }
         }
-        if (!imported.length) throw new Error('Не найдены коды 099741 / 096742 / 088691');
+        if (!imported.length) throw new Error('Не найдены коды 099741 / 096742 / 088691 / 209742');
         saveCache(); renderCurrent();
         toast('Импортировано CSV: ' + imported.join(', '));
       } catch (e) {
@@ -2066,7 +1989,6 @@ jobs:
     reader.readAsText(file);
   }
 
-  /* ================= SCHEDULE & AUTO-POLL ================= */
   let lastPolledRelease = null;
   function tickClock() {
     const now = new Date();
@@ -2091,7 +2013,7 @@ jobs:
   function startReleasePoll(expectedAsOf) {
     state.polling = true;
     let tries = 0;
-    toast(`Релиз CFTC (${fmtDateRu(expectedAsOf)}) — опрос API для EUR, GBP и XAU...`);
+    toast(`Релиз CFTC (${fmtDateRu(expectedAsOf)}) — опрос API для EUR, GBP, XAU и NDX...`);
     const timer = setInterval(async () => {
       tries++;
       await syncAll(true);
@@ -2116,7 +2038,6 @@ jobs:
       </div>`).join('');
   }
 
-  /* ================= EVENTS ================= */
   document.getElementById('ovBody').addEventListener('click', e => {
     const tr = e.target.closest('tr.ov-row[data-sym]');
     if (tr) openMarket(tr.dataset.sym);
@@ -2171,11 +2092,11 @@ jobs:
   document.getElementById('btnResetCache').addEventListener('click', () => {
     localStorage.removeItem(CACHE_KEY);
     state.data = JSON.parse(JSON.stringify(SEED_DATA));
-    state.meta = { EUR: 'seed', GBP: 'seed', XAU: 'seed' };
+    state.meta = { EUR: 'seed', GBP: 'seed', XAU: 'seed', NDX: 'seed' };
     state.ovGroup = 2;
     document.getElementById('groupSelect').value = '2';
     renderCurrent();
-    toast('Сброшено к встроенным снимкам CFTC (до 16.12.2026)');
+    toast('Сброшено к встроенным снимкам CFTC (NDX загружается из API/JSON)');
   });
 
   window.copyEl = id => {
@@ -2201,6 +2122,7 @@ jobs:
     if (e.key === '1') openMarket('EUR');
     if (e.key === '2') openMarket('GBP');
     if (e.key === '3') openMarket('XAU');
+    if (e.key === '4') openMarket('NDX');
     if (e.key.toLowerCase() === 'r') syncAll(false);
   });
 
