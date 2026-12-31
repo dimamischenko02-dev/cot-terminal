@@ -38,21 +38,24 @@ function periodRows(){
 }
 function render(){
   if(!db.accounts.some(a=>a.id===account))account='';
-  const active=db.accounts.find(a=>a.id===account),rows=periodRows(),s=stats(rows);
+  const active=db.accounts.find(a=>a.id===account),periodTrades=periodRows();
+  const rows=page==='analytics'?analyticsRows(periodTrades):periodTrades,s=stats(rows);
   const list=Object.fromEntries(db.accounts.map(a=>[a.id,a.name]));
   $('#session').innerHTML=preview?`<span class="demo">ДЕМО</span>${btn('reload','К входу')}`:`<span class="online" title="${esc(owner.email)}">В облаке</span>${btn('logout','Выйти')}`;
   root.innerHTML=`${preview?'<p class="demoNote">Демонстрационные сделки · изменения сохраняются до перезагрузки страницы</p>':''}
     <div class="bar"><nav>${Object.entries(tabs).map(([k,v])=>btn('tab',v,`data-tab="${k}"`,page===k?'chosen':'')).join('')}</nav>
     <div class="tools"><select id="account" aria-label="Аккаунт">${opts({'':'Все аккаунты',...list},account)}</select>
     ${btn(db.accounts.length?'new':'addAccount',db.accounts.length?'＋ Новая сделка':'＋ Создать аккаунт','','primary')}</div></div>
-    <div class="bar title"><div><h1>${tabs[page]}</h1><small>${active?esc(active.name)+' · '+number(active.balance,0)+' $':db.accounts.length+' счетов · одна запись на торговую идею'}</small></div>
+    <div class="bar title"><div><h1>${tabs[page]}</h1><small>${active?esc(active.name)+' · '+number(active.balance,0)+' $':'Счетов: '+db.accounts.length+' · одна запись на торговую идею'}</small></div>
     ${page==='accounts'?btn('addAccount','＋ Новый аккаунт'):`<div class="tools">
+    ${page==='analytics'?analyticsFilters():''}
     ${period==='custom'?`<input aria-label="С" type="date" id="from" value="${from}"><input aria-label="По" id="to" type="date" value="${to}">`:period!=='all'?`<input aria-label="Опорный месяц" type="month" id="month" value="${month}">`:''}
     <select id="period" aria-label="Период">${opts({all:'Всё время',month:'Месяц',quarter:'Квартал',year:'Год',custom:'Свой период'},period)}</select>
     ${!preview?btn('refresh','↻','title="Обновить с сервера" aria-label="Обновить"'):''}</div>`}</div>
     ${!db.accounts.length?`<section class="panel empty"><h2>Создай первый журнал</h2><p>Для каждого счёта укажи название и начальный баланс в долларах.</p>${btn('addAccount','Создать аккаунт','','primary')}</section>`:page==='accounts'?accountsView():`${kpis(s)}
     ${page==='overview'?overview(rows,s):page==='trades'?tradesView(rows):analytics(rows)}
     <p class="foot">Время по Киеву · Риск от начального баланса · Без комиссий и свопов · БУ исключены из винрейта.${account?'':' В сводке % рассчитан по среднему риску на идею, $ суммируются по счетам.'}</p>`}`;
+  mountPerformance(rows);
 }
 function kpis(s){
   const card=(label,v,note)=>`<div><small>${label}</small><strong>${v}</strong><small>${note}</small></div>`;
@@ -61,7 +64,7 @@ function kpis(s){
   ${card('Сделки',s.n,sign(s.r)+number(s.r)+' R')}
   ${card('Средний RR',number(s.rr),`Риск ${s.n?number(s.risk)+'%':'—'}`)}
   ${card('Profit Factor',number(s.pf),`Ожидание ${number(s.ev)} R`)}
-  ${card('Макс. просадка',colored(-s.dd),`Серии <span class="up">${s.wins} TP</span> / <span class="down">${s.losses} SL</span>`)}</section>`;
+  ${card('Макс. просадка',colored(s.dd?-s.dd:0),`Серии <span class="up">${s.wins} TP</span> / <span class="down">${s.losses} SL</span>`)}</section>`;
 }
 function chart(rows,s){
   if(!rows.length)return '<div class="empty">За период нет сделок</div>';
@@ -108,13 +111,13 @@ function accountsView(){
   }).join('')}</div>`;
 }
 function analytics(rows){
-  const sets=groupRows(rows.filter(t=>!asset||t.asset===asset),by).filter(a=>a.n>=minimum).sort((a,b)=>sort==='low'?a.r-b.r:(b[sort]??-Infinity)-(a[sort]??-Infinity));
+  const sets=groupRows(rows,by).filter(a=>a.n>=minimum).sort((a,b)=>sort==='low'?a.r-b.r:(b[sort]??-Infinity)-(a[sort]??-Infinity));
   const labels={setup:'Комбинации факторов',factor:'Фактор и таймфрейм',count:'Число таймфреймов',asset:'Актив',side:'Направление',cot:'COT Narrative',month:'Месяц',weekday:'День недели',hour:'Час входа',session:'Сессия'};
-  return `<section class="panel"><div class="panelHead wrap"><select id="by" aria-label="Группировка">${opts(labels,by)}</select><select id="asset" aria-label="Фильтр активов">${options(assets,asset,'Все активы')}</select>
+  return `${performancePanel(rows)}<section class="panel"><div class="panelHead wrap"><select id="by" aria-label="Группировка">${opts(labels,by)}</select>
   <label>Мин. сделок <input type="number" min="1" max="9999" id="minimum" value="${minimum}"></label>
   <select id="sort" aria-label="Сортировка">${opts({r:'Лучшие по R',low:'Худшие по R',wr:'По винрейту',n:'По количеству',ev:'По ожиданию'},sort)}</select></div>
   <div class="scroll"><table><thead><tr><th>${labels[by]}</th><th>Сделок</th><th>TP / SL / BE</th><th>WR</th><th>Ср. RR</th><th>Ожидание</th><th>Итог R</th><th>P&L</th></tr></thead><tbody>${sets.map(s=>`<tr><td class="setup">${esc(s.name)}</td><td>${s.n}</td><td>${s.tp} / ${s.sl} / ${s.be}</td><td>${s.wr==null?'—':number(s.wr,1)+'%'}</td><td>${number(s.rr)}</td><td>${number(s.ev)} R</td><td>${colored(s.r,sign(s.r)+number(s.r))}</td><td>${colored(s.pct)}</td></tr>`).join('')}</tbody></table></div>
-  ${sets.length?'':'<div class="empty">Нет групп с таким количеством сделок</div>'}</section><p class="foot">Таблица учитывает фильтр актива. ${by==='session'?'По Киеву, начало сессий условное. Азия 00:00, Европа 08:00, США 15:00, поздняя 22:00.':by==='factor'?'Одна сделка может попадать в несколько строк. Both считается отдельным вариантом.':'Средний RR учитывает план всех сделок. Ожидание — средний фактический результат в R.'}</p>`;
+  ${sets.length?'':'<div class="empty">Нет групп с таким количеством сделок</div>'}</section><p class="foot">Минимум сделок и сортировка применяются только к таблице. ${by==='session'?'По Киеву, начало сессий условное. Азия 00:00, Европа 08:00, США 15:00, поздняя 22:00.':by==='factor'?'Одна сделка может попадать в несколько строк. Both считается отдельным вариантом.':'Средний RR учитывает план всех сделок. Ожидание — средний фактический результат в R.'}</p>`;
 }
 
 
@@ -244,6 +247,7 @@ async function saveTrade(){
   catch(err){if(err.code==='23505'||err.message.startsWith('Данные изменились'))await removeShots(uploaded).catch(()=>{});throw err}
   if(account&&!risks[account])account=Object.keys(risks)[0];
   if(asset&&asset!==t.asset)asset='';
+  if(selectedSetup&&selectedSetup!==setupName(t))selectedSetup='';
   if(!periodRows().some(row=>row.id===t.id))period='all';
   month=t.when.slice(0,7);
   if(page==='accounts')page='trades';
@@ -268,7 +272,8 @@ root.onchange=e=>{
     case 'from':from=v;if(to&&from>to)to=v;break;
     case 'to':to=v;if(to&&from>to)from=v;break;
     case 'by':by=v;break;
-    case 'asset':asset=v;break;
+    case 'asset':asset=v;selectedSetup='';break;
+    case 'curveSetup':selectedSetup=v;break;
     case 'minimum':minimum=Math.max(1,Math.floor(+v));break;
     case 'sort':sort=v;break;
     default:return;
@@ -285,7 +290,14 @@ document.addEventListener('click',async e=>{
       case 'logout':unwrap(await client.auth.signOut({scope:'local'}));return location.replace(location.pathname);
       case 'demo':preview=true;db=demoData();history.replaceState(null,'',location.pathname+'#demo');break;
       case 'refresh':await refreshJournal();return notify('Данные обновлены');
-      case 'tab':page=tab;break;
+      case 'tab':
+        page=tab;
+        if(!preview && (page==='analytics'||location.hash==='#analytics')){
+          history.replaceState(null,'',location.pathname+(page==='analytics'?'#analytics':''));
+        }
+        break;
+      case 'chartUnit':chartUnit=target.dataset.key;break;
+      case 'chartMode':chartMode=target.dataset.key;break;
       case 'prev':case 'next':month=shifted(action==='prev'?-1:1);break;
       case 'day':return dialog(fullDate(date),table(periodRows().filter(t=>t.when.startsWith(date)&&(page==='overview'||!asset||t.asset===asset))));
       case 'all':page='trades';asset='';layout='table';break;
@@ -305,6 +317,7 @@ document.addEventListener('click',async e=>{
   }catch(err){if($('#loginError'))$('#loginError').textContent=err.message;else notify(err.message)}
 });
 async function start(){
+  if(location.hash==='#analytics')page='analytics';
   if(location.hash==='#demo'||location.protocol==='file:'){
     preview=true;db=demoData();render();
   }else{

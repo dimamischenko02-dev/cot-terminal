@@ -53,12 +53,14 @@ function stats(list){
 }
 const monthNames='Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' ');
 const weekdays='Пн Вт Ср Чт Пт Сб Вс'.split(' ');
+function setupTags(t){return timeframes.filter(tf=>t.tags[tf]).map(tf=>tf+' '+t.tags[tf])}
+function setupName(t){return setupTags(t).join(' → ')||'Без факторов'}
 function groupRows(rows,by){
   const groups=new Map();
   for(const t of rows){
-    const tags=timeframes.filter(tf=>t.tags[tf]).map(tf=>tf+' '+t.tags[tf]);
+    const tags=setupTags(t);
     const h=+t.when.slice(11,13);
-    const keys={asset:[t.asset],side:[t.side],cot:[t.cot||'Без метки'],setup:[tags.join(' → ')||'Без факторов'],factor:tags,count:[String(tags.length)],weekday:[weekdays[(new Date(t.when.slice(0,10)+'T12:00Z').getUTCDay()+6)%7]],hour:[pad(h)+':00'],month:[t.when.slice(0,7)],session:[h<8?'Азия':h<15?'Европа':h<22?'США':'Поздняя']}[by];
+    const keys={asset:[t.asset],side:[t.side],cot:[t.cot||'Без метки'],setup:[setupName(t)],factor:tags,count:[String(tags.length)],weekday:[weekdays[(new Date(t.when.slice(0,10)+'T12:00Z').getUTCDay()+6)%7]],hour:[pad(h)+':00'],month:[t.when.slice(0,7)],session:[h<8?'Азия':h<15?'Европа':h<22?'США':'Поздняя']}[by];
     for(const k of keys){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
   }
   return [...groups].map(([name,x])=>({name,...stats(x)}));

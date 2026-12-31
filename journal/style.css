@@ -42,3 +42,38 @@ footer{bottom:0;top:auto;justify-content:flex-end;padding:12px 20px;border:0;bor
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr);row-gap:20px}.pair{grid-template-columns:1.3fr 1fr}.days b{font-size:9px}}
 @media(max-width:870px){.pair{display:block}.plot{min-height:0}.shots{grid-template-columns:repeat(3,1fr)}.risks{grid-template-columns:1fr}.days b{font-size:11px}}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpis>div:nth-child(odd){border-left:0}.days{gap:3px;padding:0 7px 10px}.days b,.panel .panel .days b{font-size:9px}.panel .panel .days button{min-height:50px}.plot{padding:0 6px 14px}.plot text{font-size:17px}.trade,.fields,.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trade label:nth-child(2){grid-column:span 2;grid-row:1}.content{padding:12px}.login{padding:24px;margin:10vh auto}td,th{padding:10px}.risk{gap:5px}.caption,footer{flex-wrap:wrap}.shot select{padding:8px 5px}.image button{padding:7px}.risk input[type=number]{width:66px}}
+
+/* Interactive return and drawdown chart */
+#curveSetup{max-width:min(32vw,320px);text-overflow:ellipsis}
+.curve-panel .panelHead{gap:12px;padding-bottom:10px}
+.curve-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.curve-switch{width:auto;background:var(--bg)}
+.curve-switch button{min-width:36px;padding:6px 12px}
+.curve-metrics{display:flex;flex-wrap:wrap;gap:14px 36px;padding:2px 20px 12px}
+.curve-metrics b{display:block;font:600 15px/1.5 var(--mono);margin-top:3px}
+.curve-metrics>div:last-child b{font-family:inherit;font-weight:500}
+#performanceChart{position:relative;cursor:crosshair;touch-action:pan-y;margin:0 19px}
+#performanceChart:focus-visible{outline:1px solid var(--green);outline-offset:3px}
+#performanceChart svg{display:block;width:100%;overflow:visible}
+#performanceChart text{font:11px var(--mono);fill:var(--muted)}
+.point-info{pointer-events:none;position:absolute;padding:11px 13px;background:#0c131bf7;border:1px solid #344351;border-radius:8px;font-size:12px;box-shadow:0 6px 18px #0006;max-width:100%;min-width:180px}
+.point-info small{display:block;margin:2px 0 8px}
+.point-info div{display:flex;justify-content:space-between;gap:15px;color:var(--muted)}
+.point-info span{font-family:var(--mono)}
+.curve-note{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:12px;border-top:1px solid var(--rule);margin-top:12px;padding:11px 20px}
+@media(max-width:870px){
+  #curveSetup{max-width:min(85vw,320px)}
+  .curve-metrics{padding:2px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .curve-actions{gap:8px}
+  .curve-switch button{font-size:12px;padding:6px 9px;min-width:30px}
+  .curve-note{padding:10px 14px}
+  #performanceChart{margin:0 14px}
+}
+@media(max-width:600px){
+  #curveSetup{flex:1 1 100%;max-width:100%}
+  .curve-metrics b{font-size:14px}
+  .curve-metrics small,.curve-note{font-size:11px}
+  .curve-actions{justify-content:space-between;width:100%}
+  .curve-switch button{padding:6px 7px;min-width:26px}
+  #performanceChart text{font-size:10px}
+}
