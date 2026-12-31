@@ -77,3 +77,60 @@ footer{bottom:0;top:auto;justify-content:flex-end;padding:12px 20px;border:0;bor
   .curve-switch button{padding:6px 7px;min-width:26px}
   #performanceChart text{font-size:10px}
 }
+
+/* Distribution and consistency */
+.insight-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.insight{display:flex;flex-direction:column;min-width:0}
+.insight .panelHead{padding-top:14px;padding-bottom:12px}
+.insight p{padding:12px 20px;border-top:1px solid var(--rule);margin-top:auto;line-height:1.55}
+.insight th,.insight td{padding:10px 15px;text-align:right}
+.insight tr> :first-child{text-align:left;font-family:inherit}
+.insight tbody tr:last-child td{color:var(--muted)}
+.insight .scroll{margin-bottom:8px}
+.rolling-main{display:flex;align-items:baseline;flex-wrap:wrap;padding:0 20px;gap:12px}
+.rolling-main b{color:#86bdff;font-size:23px}
+.small-plot{display:block;width:100%;padding:6px 20px 10px;overflow:visible}
+.small-plot text{font:11px var(--mono);fill:var(--muted)}
+.small-plot circle:hover{opacity:1}
+.sim-horizon,.mc-key{font-size:12px;color:var(--muted)}
+.resample{font-size:12px;padding:8px 11px}
+.mc-layout{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:18px;padding:0 20px 15px}
+.mc-layout .small-plot{padding:6px 0}
+.mc-key{display:flex;gap:18px;justify-content:center}
+.mc-key span:before{display:inline-block;content:"";height:2px;width:18px;margin:0 6px 3px 0;background:var(--green)}
+.mc-key span+span:before{height:9px;margin-bottom:0;background:#163e35;border-top:1px dashed #3a9f84;border-bottom:1px dashed #3a9f84}
+.mc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;border-left:1px solid var(--rule);padding:10px 0 10px 26px}
+.mc-stats b{display:block;font:600 18px/1.5 var(--mono);margin-top:3px;overflow-wrap:anywhere}
+.sample-warn{color:#f2bc75}
+.snap-open,.shot-actions,.shot-actions label{display:flex;align-items:center;gap:8px}
+.snap-open svg{color:var(--green)}
+.shot-options{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px}
+.shot-options select,.shot-options input{width:100%;height:40px}
+.shot-actions{flex-wrap:wrap;justify-content:flex-end}
+.shot-actions label{margin-right:auto;cursor:pointer}
+.shot-actions input{accent-color:var(--green)}
+#snapNote{overflow-wrap:anywhere}
+#snapCanvas{width:100%;height:auto;border-radius:9px;border:1px solid var(--rule)}
+#modal:has(#snapCanvas){width:min(1000px,96vw)}
+#modal:has(#snapCanvas) .panelHead{min-height:54px;padding-block:10px}
+@media(max-width:1060px){
+  .insight-pair{grid-template-columns:1fr}
+  .insight-pair .small-plot{max-width:760px;align-self:center}
+  .mc-layout{grid-template-columns:1fr}
+  .mc-stats{grid-template-columns:repeat(3,1fr);border-left:0;padding:4px 0}
+}
+@media(max-width:760px){
+  .shot-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shot-options select,.shot-options input{font-size:12px;padding:6px}
+  .shot-actions label{width:100%}
+  .shot-actions button{flex:auto;font-size:12px;padding:9px 6px}
+  .mc-layout{padding:0 14px 14px}
+  .mc-stats{grid-template-columns:1fr 1fr;gap:12px}
+  .mc-stats b{font-size:16px}
+  .insight th,.insight td{padding:10px 9px;font-size:11px}
+  .insight p{padding:12px 14px}
+  .small-plot text{font-size:15px}
+  .small-plot{padding-inline:12px}
+  .rolling-main{padding-inline:14px}
+  .sim-horizon{width:100%}
+}

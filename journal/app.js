@@ -32,6 +32,7 @@ function periodRows(){
     if(period==='custom')return (!from||d>=from)&&(!to||d<=to);
     if(period==='month')return d.startsWith(month);
     if(period==='quarter')return d.slice(0,4)===month.slice(0,4)&&Math.floor((+d.slice(5,7)-1)/3)===q;
+    if(period==='half')return d.slice(0,4)===month.slice(0,4)&&(+d.slice(5,7)>6)===(+month.slice(5)>6);
     if(period==='year')return d.startsWith(month.slice(0,4));
     return true;
   });
@@ -50,8 +51,9 @@ function render(){
     ${page==='accounts'?btn('addAccount','＋ Новый аккаунт'):`<div class="tools">
     ${page==='analytics'?analyticsFilters():''}
     ${period==='custom'?`<input aria-label="С" type="date" id="from" value="${from}"><input aria-label="По" id="to" type="date" value="${to}">`:period!=='all'?`<input aria-label="Опорный месяц" type="month" id="month" value="${month}">`:''}
-    <select id="period" aria-label="Период">${opts({all:'Всё время',month:'Месяц',quarter:'Квартал',year:'Год',custom:'Свой период'},period)}</select>
-    ${!preview?btn('refresh','↻','title="Обновить с сервера" aria-label="Обновить"'):''}</div>`}</div>
+    <select id="period" aria-label="Период">${opts({all:'Всё время',month:'Месяц',quarter:'Квартал',half:'Полугодие',year:'Год',custom:'Свой период'},period)}</select>
+    ${db.accounts.length&&['overview','analytics'].includes(page)?btn('snapshot','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg> Снимок','','snap-open'):''}
+    ${!preview?btn('refresh' ,'↻','title="Обновить с сервера" aria-label="Обновить"'):''}</div>`}</div>
     ${!db.accounts.length?`<section class="panel empty"><h2>Создай первый журнал</h2><p>Для каждого счёта укажи название и начальный баланс в долларах.</p>${btn('addAccount','Создать аккаунт','','primary')}</section>`:page==='accounts'?accountsView():`${kpis(s)}
     ${page==='overview'?overview(rows,s):page==='trades'?tradesView(rows):analytics(rows)}
     <p class="foot">Время по Киеву · Риск от начального баланса · Без комиссий и свопов · БУ исключены из винрейта.${account?'':' В сводке % рассчитан по среднему риску на идею, $ суммируются по счетам.'}</p>`}`;
@@ -113,7 +115,7 @@ function accountsView(){
 function analytics(rows){
   const sets=groupRows(rows,by).filter(a=>a.n>=minimum).sort((a,b)=>sort==='low'?a.r-b.r:(b[sort]??-Infinity)-(a[sort]??-Infinity));
   const labels={setup:'Комбинации факторов',factor:'Фактор и таймфрейм',count:'Число таймфреймов',asset:'Актив',side:'Направление',cot:'COT Narrative',month:'Месяц',weekday:'День недели',hour:'Час входа',session:'Сессия'};
-  return `${performancePanel(rows)}<section class="panel"><div class="panelHead wrap"><select id="by" aria-label="Группировка">${opts(labels,by)}</select>
+  return `${performancePanel(rows)}${extraInsights(rows)}<section class="panel"><div class="panelHead wrap"><select id="by" aria-label="Группировка">${opts(labels,by)}</select>
   <label>Мин. сделок <input type="number" min="1" max="9999" id="minimum" value="${minimum}"></label>
   <select id="sort" aria-label="Сортировка">${opts({r:'Лучшие по R',low:'Худшие по R',wr:'По винрейту',n:'По количеству',ev:'По ожиданию'},sort)}</select></div>
   <div class="scroll"><table><thead><tr><th>${labels[by]}</th><th>Сделок</th><th>TP / SL / BE</th><th>WR</th><th>Ср. RR</th><th>Ожидание</th><th>Итог R</th><th>P&L</th></tr></thead><tbody>${sets.map(s=>`<tr><td class="setup">${esc(s.name)}</td><td>${s.n}</td><td>${s.tp} / ${s.sl} / ${s.be}</td><td>${s.wr==null?'—':number(s.wr,1)+'%'}</td><td>${number(s.rr)}</td><td>${number(s.ev)} R</td><td>${colored(s.r,sign(s.r)+number(s.r))}</td><td>${colored(s.pct)}</td></tr>`).join('')}</tbody></table></div>
@@ -296,6 +298,10 @@ document.addEventListener('click',async e=>{
           history.replaceState(null,'',location.pathname+(page==='analytics'?'#analytics':''));
         }
         break;
+      case 'snapshot':return showSnapshots();
+      case 'rolling':rollingSize=Number(target.dataset.key);break;
+      case 'simLength':simulationLength=Number(target.dataset.key);break;
+      case 'resample':simulationSeed=(simulationSeed+1009)>>>0;break;
       case 'chartUnit':chartUnit=target.dataset.key;break;
       case 'chartMode':chartMode=target.dataset.key;break;
       case 'prev':case 'next':month=shifted(action==='prev'?-1:1);break;
