@@ -1,0 +1,28 @@
+:root{color-scheme:dark;--bg:#090d11;--panel:#10161d;--rule:#212c36;--text:#e8eff5;--muted:#92a2b4;--green:#46deaf;--red:#ff7d8d;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0d1218;border-bottom:1px solid var(--rule)}
+.frame{width:min(95%,1390px);margin:auto}
+.top,.brand,.bar,nav,.tools,#session,.arrows,.panelHead,.caption,footer,.risk,.risk label{display:flex;align-items:center;gap:10px}
+.top{height:61px;gap:27px}.brand{font-size:14px;font-weight:800;letter-spacing:1px;gap:5px;margin-right:14px}.brand svg{color:var(--green);margin-right:5px}.brand span{font-weight:400;color:#b6c2ce}
+a{color:inherit;text-decoration:none}.back{color:var(--muted)}a:hover,.top .active,.online:before,.eyebrow,.up{color:var(--green)}.top .active{border-bottom:2px solid currentColor;line-height:59px}
+#session,.arrows{margin-left:auto}#session,.foot,small,p,.caption,.demoNote{color:var(--muted);font-size:12px}
+.online:before{content:'●';margin-right:7px}.demoNote,.demo{color:#dfb16a}.demoNote{margin:14px 0 -8px}
+button,select,input,textarea{font:inherit;font-size:13px;background:#141d26;border:1px solid #2a3642;border-radius:7px;color:var(--text);padding:9px 12px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button{font-weight:500;white-space:nowrap}
+button:disabled{cursor:default}button:hover:not(:disabled),select:hover{background:#1c2934;border-color:#3a5262}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:1px solid var(--green);outline-offset:2px}
+button.primary{background:var(--green);border-color:transparent;color:#052219;font-weight:650}button.primary:hover:not(:disabled){background:#80efca}
+.bar{justify-content:space-between;flex-wrap:wrap;margin:22px 0}.title{margin:25px 0 18px}
+.tools,.wrap{flex-wrap:wrap}#account{max-width:220px}
+nav{gap:3px;padding:3px;border-radius:9px;background:var(--panel);border:1px solid var(--rule)}
+nav button{color:var(--muted);border:0;background:none;padding:8px 15px}
+nav .chosen{color:var(--text);background:#24303c}
+h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:1.3;letter-spacing:-.7px;margin-bottom:3px}h2{font-size:16px;font-weight:600;overflow-wrap:anywhere}h3{font-size:14px;margin-top:10px}
+.panel,dialog{border-radius:12px;background:var(--panel);border:1px solid var(--rule);overflow:hidden}
+.panel{margin-bottom:18px}.panelHead{padding:16px 20px;justify-content:space-between;min-height:61px}
+@media(max-width:1100px){.top{gap:16px}}
+@media(max-width:870px){.brand{margin:0}.tools{gap:6px}.panelHead{padding:14px}.top{font-size:12px}.online{display:none}}
+@media(max-width:600px){.frame{width:94%}.top{gap:12px;height:52px}.top .active{line-height:50px}.brand{font-size:11px;letter-spacing:.3px;gap:3px}.brand svg{width:19px;margin-right:1px}.top button{padding:6px 8px}nav{width:100%;justify-content:space-between;gap:0}nav button{padding:8px 5px;font-size:12px}.bar{margin:15px 0}.bar>.tools{width:100%}.tools select{flex:1}.panelHead{flex-wrap:wrap}.title h1{font-size:23px}#session{gap:5px}}
+@media(max-width:420px){.top{gap:9px}.top button{font-size:11px}.top .back,.top .active{white-space:nowrap}.top .brand svg{width:16px}.top .demo{display:none}}
+@media(max-width:355px){.top .brand span{display:none}}

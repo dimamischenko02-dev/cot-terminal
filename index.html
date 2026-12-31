@@ -3,878 +3,51 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dizzy Terminal · Overview · EUR · GBP · XAU · NDX</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg: #080a0d;
-    --bg-bar: #0c0f14;
-    --bg-head: #10141a;
-    --bg-sum: #11161d;
-    --bg-date: #0a0d11;
-    --line: #1c222b;
-    --line-group: #2f3845;
-    --line-sum: #3a4454;
-    --txt: #d6dde6;
-    --txt-dim: #7d8794;
-    --txt-muted: #586270;
-    --up: #2ee086;
-    --dn: #ff5a67;
-    --p-green: #4cc37a;
-    --p-red: #f45565;
-    --z-orange: #e88c38;
-    --z-green: #42c97a;
-    --accent: #38bdf8;
-    --amber: #f59e0b;
-    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body {
-    background: var(--bg);
-    color: var(--txt);
-    font-family: var(--font-ui);
-    font-size: 12px;
-    height: 100%;
-    overflow: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    width: 100vw;
-  }
-
-  /* Minimal top bar */
-  .topbar {
-    height: 38px;
-    min-height: 38px;
-    background: var(--bg-bar);
-    border-bottom: 1px solid var(--line-group);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 12px;
-    gap: 10px;
-    user-select: none;
-  }
-
-  .nav-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .brand-title {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #e8eef5;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .brand-sub {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--txt-muted);
-    white-space: nowrap;
-  }
-
-  .btn-back {
-    background: #121720;
-    border: 1px solid #283240;
-    color: #c8d2de;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 500;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 2px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
-  }
-  .btn-back:hover { background: #1a222e; border-color: #3a4759; color: #fff; }
-
-  .detail-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding-left: 10px;
-    border-left: 1px solid var(--line);
-  }
-  .detail-badge .d-name {
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: #f0f5fa;
-  }
-  .detail-badge .d-code {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: #8c98a8;
-  }
-  .detail-badge .d-tag {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    color: #7d8794;
-    background: #141922;
-    border: 1px solid #26303d;
-    padding: 1px 5px;
-    border-radius: 2px;
-  }
-
-  .group-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: 6px;
-    padding-left: 10px;
-    border-left: 1px solid var(--line);
-  }
-  .group-wrap label {
-    font-size: 10px;
-    color: var(--txt-muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .group-select {
-    background: #11161d;
-    border: 1px solid #26303d;
-    color: #cdd6e1;
-    font-family: var(--font-ui);
-    font-size: 10.5px;
-    height: 24px;
-    padding: 0 7px;
-    border-radius: 2px;
-    cursor: pointer;
-    outline: none;
-  }
-  .group-select:hover, .group-select:focus { border-color: #3a4759; color: #f0f5fa; }
-
-  .meta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--txt-dim);
-    white-space: nowrap;
-  }
-
-  .status-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--amber);
-    box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
-  }
-  .dot.live { background: var(--up); box-shadow: 0 0 6px rgba(46, 224, 134, 0.65); }
-  .dot.err { background: var(--dn); box-shadow: 0 0 6px rgba(255, 90, 103, 0.65); }
-
-  .next-rel {
-    color: #9ba6b4;
-    border-left: 1px solid var(--line);
-    padding-left: 12px;
-  }
-  .next-rel b { color: #e2e8f0; font-weight: 500; }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .btn {
-    background: #131820;
-    border: 1px solid #26303d;
-    color: #c5ced9;
-    font-family: var(--font-ui);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    height: 24px;
-    padding: 0 9px;
-    cursor: pointer;
-    border-radius: 2px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
-  }
-  .btn:hover { background: #1a222d; border-color: #3a4759; color: #f2f6fa; }
-  .btn:disabled { opacity: 0.55; cursor: wait; }
-  .btn.spinning svg { animation: spin 0.9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .hidden { display: none !important; }
-
-  /* ================= VIEW 1: OVERVIEW (PERCENTILE & Z-SCORE) ================= */
-  .overview-wrap {
-    flex: 1;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 20px;
-    background:
-      radial-gradient(circle at 50% 0%, rgba(46, 224, 134, 0.028), transparent 55%),
-      var(--bg);
-  }
-
-  .ov-shell {
-    width: 100%;
-    max-width: 780px;
-  }
-
-  .ov-frame {
-    background: #0a0c10;
-    border: 1px solid #232a35;
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-  }
-
-  table.ov-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-
-  table.ov-table thead th {
-    background: #10141a;
-    color: #8b96a5;
-    font-family: var(--font-ui);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 13px 20px;
-    border-bottom: 1px solid #2b3442;
-    border-right: 1px solid #1a2029;
-    text-align: left;
-    white-space: nowrap;
-  }
-  table.ov-table thead th:last-child { border-right: none; }
-  table.ov-table thead th.col-pct,
-  table.ov-table thead th.col-z {
-    text-align: right;
-  }
-  table.ov-table thead th.col-mkt { width: 44%; }
-  table.ov-table thead th.col-pct { width: 32%; }
-  table.ov-table thead th.col-z { width: 24%; }
-
-  .th-hint {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    border: 1px solid #3c4656;
-    color: #7b8796;
-    font-size: 8.5px;
-    font-weight: 600;
-    margin-left: 6px;
-    vertical-align: middle;
-    cursor: help;
-    letter-spacing: 0;
-  }
-
-  table.ov-table tbody tr.ov-row {
-    cursor: pointer;
-    transition: background 0.12s;
-  }
-  table.ov-table tbody tr.ov-row td {
-    height: 70px;
-    padding: 12px 20px;
-    border-bottom: 1px solid #171c24;
-    border-right: 1px solid #171c24;
-    vertical-align: middle;
-    transition: background 0.12s;
-  }
-  table.ov-table tbody tr.ov-row:last-child td { border-bottom: none; }
-  table.ov-table tbody tr.ov-row td:last-child { border-right: none; }
-
-  table.ov-table tbody tr.ov-row:hover td.ov-mkt { background: rgba(255, 255, 255, 0.032); }
-  table.ov-table tbody tr.ov-row:hover td.ov-z { background: rgba(255, 255, 255, 0.025); }
-  table.ov-table tbody tr.ov-row:hover td.ov-pct { filter: brightness(1.16); }
-
-  .mkt-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .mkt-name {
-    font-family: var(--font-ui);
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #eef3f8;
-    margin-bottom: 6px;
-  }
-  .mkt-pills {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-  .pill {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: #171c24;
-    border: 1px solid #28313e;
-    color: #9ba7b5;
-    text-transform: uppercase;
-  }
-  .pill.date-pill {
-    color: #7c8999;
-    font-weight: 500;
-    background: transparent;
-    border-color: #222a36;
-  }
-  .mkt-arrow {
-    color: #465263;
-    font-size: 16px;
-    line-height: 1;
-    transition: transform 0.14s, color 0.14s;
-  }
-  tr.ov-row:hover .mkt-arrow {
-    color: var(--up);
-    transform: translateX(3px);
-  }
-
-  /* Percentile cell matching reference */
-  td.ov-pct.extreme {
-    background: rgba(145, 36, 48, 0.13);
-  }
-  .pct-cell {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 14px;
-  }
-  .pct-track {
-    width: 112px;
-    height: 4px;
-    border-radius: 999px;
-    background: #1c222b;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .pct-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: var(--p-green);
-    transition: width 0.25s ease;
-  }
-  .pct-fill.extreme {
-    background: var(--p-red);
-  }
-  .pct-val {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 500;
-    min-width: 28px;
-    text-align: right;
-    color: var(--p-green);
-  }
-  .pct-val.extreme {
-    color: #ff6b79;
-  }
-
-  /* Z-score cell matching reference */
-  td.ov-z {
-    text-align: right;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-  }
-  td.ov-z.hot { color: var(--z-orange); }
-  td.ov-z.calm { color: var(--z-green); }
-
-  /* Subtle formula strip below Overview table */
-  .ov-meta-row {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: #677383;
-    padding: 0 2px;
-  }
-  .ov-meta-row b { color: #9aa7b8; font-weight: 500; }
-  .ov-meta-row .warn { color: #d89b38; }
-
-  .formula-strip {
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .f-card {
-    background: #0c1015;
-    border: 1px solid #1c222c;
-    border-radius: 3px;
-    padding: 10px 12px;
-  }
-  .f-card .f-hd {
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #c5ced9;
-    margin-bottom: 3px;
-  }
-  .f-card .f-desc {
-    font-size: 10.5px;
-    color: #7c8796;
-    margin-bottom: 6px;
-    line-height: 1.4;
-  }
-  .f-card .f-eq {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: #8fa0b5;
-    background: #07090c;
-    border: 1px solid #1a2029;
-    border-radius: 2px;
-    padding: 5px 8px;
-  }
-
-  /* ================= VIEW 2: DETAIL MATRIX TABLE ================= */
-  .grid-wrap {
-    flex: 1;
-    overflow: auto;
-    position: relative;
-    background: var(--bg);
-  }
-  .grid-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
-  .grid-wrap::-webkit-scrollbar-track { background: #0a0d11; }
-  .grid-wrap::-webkit-scrollbar-thumb { background: #26303d; border-radius: 4px; }
-  .grid-wrap::-webkit-scrollbar-thumb:hover { background: #364354; }
-
-  table.cot {
-    border-collapse: separate;
-    border-spacing: 0;
-    width: max-content;
-    min-width: 100%;
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-    line-height: 1;
-  }
-
-  table.cot th,
-  table.cot td {
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 0 7px;
-    white-space: nowrap;
-  }
-
-  table.cot th.grp-end,
-  table.cot td.grp-end {
-    border-right: 1px solid var(--line-group);
-  }
-
-  table.cot thead tr.row-g th {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: var(--bg-head);
-    height: 24px;
-    font-family: var(--font-ui);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #9aa6b5;
-    border-bottom: 1px solid var(--line-group);
-    text-align: center;
-  }
-
-  table.cot thead tr.row-s th {
-    position: sticky;
-    top: 24px;
-    z-index: 29;
-    background: #0d1117;
-    height: 30px;
-    font-family: var(--font-ui);
-    font-size: 8.8px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--txt-dim);
-    border-bottom: 1px solid var(--line-group);
-    text-align: right;
-    line-height: 1.25;
-  }
-
-  table.cot thead tr.row-g th.sticky-col {
-    left: 0;
-    z-index: 40;
-    text-align: left;
-    padding-left: 10px;
-    color: #dce4ee;
-    border-right: 1px solid var(--line-group);
-  }
-
-  table.cot thead tr.row-s th.sticky-col {
-    left: 0;
-    z-index: 39;
-    text-align: center;
-    padding: 0 8px;
-    border-right: 1px solid var(--line-group);
-  }
-
-  td.sticky-col {
-    position: sticky;
-    left: 0;
-    z-index: 10;
-    background: var(--bg-date);
-    border-right: 1px solid var(--line-group) !important;
-    text-align: right;
-    padding: 0 9px !important;
-    color: #aeb8c5;
-    min-width: 96px;
-    font-size: 10.8px;
-  }
-
-  tr.sum-row td {
-    background: var(--bg-sum);
-    color: #8f9aa8;
-    height: 22px;
-    text-align: right;
-    font-size: 10.5px;
-    padding-right: 14px;
-    position: sticky;
-    z-index: 20;
-  }
-  tr.sum-row td.sticky-col {
-    z-index: 25;
-    background: #0e1319;
-    color: #9ba7b6;
-    font-family: var(--font-ui);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-  }
-  tr.sum-row.sum-0 td { top: 54px; }
-  tr.sum-row.sum-1 td { top: 76px; }
-  tr.sum-row.sum-2 td { top: 98px; }
-  tr.sum-row.sum-3 td { top: 120px; }
-  tr.sum-row.sum-4 td {
-    top: 142px;
-    border-bottom: 2px solid var(--line-sum);
-  }
-
-  tr.data-row td {
-    height: 21px;
-    text-align: right;
-    position: relative;
-  }
-  tr.data-row:hover td { filter: brightness(1.18); }
-  tr.data-row:hover td.sticky-col { background: #171d26; color: #f3f7fb; }
-
-  td.cell-num { min-width: 68px; padding: 0 4px 0 6px !important; }
-  td.cell-num.has-arr { padding-right: 14px !important; }
-  td.cell-pct { min-width: 56px; }
-  td.cell-netpos { min-width: 74px; padding-right: 8px !important; font-weight: 500; color: #d6dee8; }
-  td.cell-oi-tot { min-width: 78px; padding-right: 8px !important; color: #c9d2de; }
-  td.cell-na { color: #464f5c !important; background: #0a0d11 !important; text-align: center !important; padding-right: 6px !important; }
-
-  .arr {
-    position: absolute;
-    right: 3px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 6.5px;
-    line-height: 1;
-    opacity: 0.92;
-  }
-  .arr.up { color: var(--up); }
-  .arr.dn { color: var(--dn); }
-
-  .day-tag {
-    display: inline-block;
-    font-size: 8px;
-    font-family: var(--font-ui);
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: #6f7c8c;
-    margin-right: 5px;
-    vertical-align: middle;
-  }
-  .day-tag.new { color: #38bdf8; }
-  .day-tag.partial { color: #f59e0b; }
-
-  /* Footer */
-  .footer {
-    height: 22px;
-    min-height: 22px;
-    background: #090c10;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 12px;
-    font-family: var(--font-mono);
-    font-size: 9.8px;
-    color: var(--txt-muted);
-    user-select: none;
-  }
-  .footer .f-left { display: flex; gap: 14px; }
-  .footer b { color: #8c98a8; font-weight: 500; }
-
-  /* Tooltip */
-  #tip {
-    position: fixed;
-    pointer-events: none;
-    z-index: 100;
-    background: #121720;
-    border: 1px solid #303b4a;
-    border-radius: 3px;
-    padding: 7px 10px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    line-height: 1.5;
-    color: #d6dde6;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-    display: none;
-    max-width: 300px;
-  }
-  #tip .t-hd {
-    font-family: var(--font-ui);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #93a1b2;
-    margin-bottom: 3px;
-    border-bottom: 1px solid #232c38;
-    padding-bottom: 2px;
-  }
-  #tip .t-row { display: flex; justify-content: space-between; gap: 16px; }
-  #tip .t-row span:first-child { color: #7e8a99; }
-  #tip .t-pos { color: var(--up); }
-  #tip .t-neg { color: var(--dn); }
-  #tip .t-hot { color: var(--z-orange); }
-  #tip .t-note {
-    margin-top: 4px;
-    padding-top: 3px;
-    border-top: 1px solid #232c38;
-    font-family: var(--font-ui);
-    font-size: 9.5px;
-    color: #8c99a8;
-  }
-
-  /* Toast */
-  #toast {
-    position: fixed;
-    bottom: 30px;
-    right: 14px;
-    z-index: 120;
-    background: #151b24;
-    border: 1px solid #303c4d;
-    color: #e2e8f0;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    padding: 8px 12px;
-    border-radius: 3px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.16s, transform 0.16s;
-    pointer-events: none;
-  }
-  #toast.show { opacity: 1; transform: translateY(0); }
-
-  /* Modal */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    z-index: 90;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .modal-bg.open { display: flex; }
-
-  .modal {
-    width: 100%;
-    max-width: 780px;
-    max-height: 88vh;
-    background: #0e131a;
-    border: 1px solid #2c3645;
-    border-radius: 4px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
-  }
-  .modal-hd {
-    padding: 10px 14px;
-    background: #121821;
-    border-bottom: 1px solid #232c38;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .modal-hd h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #eaf0f6; }
-  .modal-close { background: transparent; border: none; color: #7d8794; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
-  .modal-close:hover { color: #fff; }
-
-  .m-tabs {
-    display: flex;
-    border-bottom: 1px solid #232c38;
-    background: #0c1016;
-    padding: 0 10px;
-    gap: 4px;
-  }
-  .m-tab {
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: #7d8794;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 500;
-    padding: 8px 12px;
-    cursor: pointer;
-  }
-  .m-tab.active { color: #f0f5fa; border-bottom-color: var(--accent); }
-
-  .modal-body {
-    padding: 14px;
-    overflow: auto;
-    font-size: 11.5px;
-    line-height: 1.55;
-    color: #b7c2cf;
-  }
-  .m-pane { display: none; }
-  .m-pane.active { display: block; }
-
-  .info-box {
-    background: #121821;
-    border: 1px solid #232c38;
-    border-radius: 3px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-  }
-  .info-box code {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: #7dd3fc;
-    background: rgba(56, 189, 248, 0.08);
-    padding: 1px 4px;
-    border-radius: 2px;
-  }
-
-  .dropzone {
-    border: 1px dashed #374457;
-    border-radius: 3px;
-    padding: 20px;
-    text-align: center;
-    background: #0b0f14;
-    cursor: pointer;
-    margin-bottom: 10px;
-    transition: border-color 0.12s, background 0.12s;
-  }
-  .dropzone:hover, .dropzone.drag { border-color: var(--up); background: rgba(46, 224, 134, 0.04); }
-
-  pre.code-blk {
-    background: #07090c;
-    border: 1px solid #232c38;
-    border-radius: 3px;
-    padding: 10px 12px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    line-height: 1.5;
-    color: #c9d4e0;
-    overflow-x: auto;
-    max-height: 300px;
-    margin-top: 6px;
-  }
-
-  .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .cal-item {
-    background: #121821;
-    border: 1px solid #222b37;
-    border-radius: 2px;
-    padding: 6px 8px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    display: flex;
-    justify-content: space-between;
-  }
-  .cal-item.next { border-color: var(--up); background: rgba(46,224,134,0.06); }
-  .cal-item .note { color: var(--amber); font-family: var(--font-ui); font-size: 9px; }
-
-  @media (max-width: 960px) {
-    .next-rel, .group-wrap label, .brand-sub { display: none; }
-    .meta { gap: 8px; }
-  }
-  @media (max-width: 680px) {
-    .formula-strip { grid-template-columns: 1fr; }
-    .pct-track { width: 62px; }
-    table.ov-table thead th,
-    table.ov-table tbody tr.ov-row td { padding-left: 12px; padding-right: 12px; }
-  }
-  .dz-brand,.dz-tab {white-space:nowrap;text-decoration:none;letter-spacing:.04em;font-size:12px;color:#e8eff5;font-weight:700}
-  .dz-brand span {font-weight:400;color:#99abbb}
-  .dz-tab {color:#46deaf;border-radius:5px;padding:4px 8px;background:#103028;font-weight:500}
-  .dz-tab:hover {background:#184838}
-  @media(max-width:1320px){.next-rel{display:none}}
-  @media(max-width:1080px){.meta{display:none}.topbar{overflow-x:auto}.nav-left{min-width:max-content}}
-  @media(max-width:680px){.dz-brand span{display:none}.topbar{height:auto;flex-wrap:wrap;padding:6px 9px;gap:6px}.nav-left{flex-wrap:wrap;min-width:0}.topbar .group-wrap{max-width:95vw}}
-</style>
+<title>COT Обзор · Dizzy Terminal</title>
+<link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="cot-dialogs.css">
+<link rel="stylesheet" href="reports.css">
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="nav-left">
-      <a class="dz-brand" href="#overview" onclick="document.getElementById('btnBack').click()">DIZZY <span>TERMINAL</span></a>
-      <a class="dz-tab" href="./journal.html">Журнал</a>
-      <button class="btn-back hidden" id="btnBack" title="Вернуться к обзору (Esc)">← Обзор</button>
+<header><div class="frame top">
+<a class="brand" href="./#overview" title="COT Обзор"><svg width="27" height="25" viewBox="0 0 27 25" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7v17M13 1v17M21 4v17"/><path stroke-width="5" d="M5 12v7M13 4v9M21 10v6"/></svg>DIZZY <span>TERMINAL</span></a>
+<a class="active" aria-current="page" id="cotHome" href="./#overview">COT Обзор</a><a class="back" href="./journal.html">Журнал</a><div id="session"></div>
+</div></header>
+<div class="frame reports">
+  <div class="bar">
+    <nav id="markets" aria-label="Отчёты COT">
+      <button id="btnBack" data-market="overview" title="Обзор (Esc)">Обзор</button>
+      <button data-market="EUR" title="Euro FX (1)">EUR</button>
+      <button data-market="GBP" title="British Pound (2)">GBP</button>
+      <button data-market="XAU" title="Gold (3)">XAU</button>
+      <button data-market="NDX" title="Nasdaq Mini (4)">NDX</button>
+    </nav>
+    <div class="tools">
+      <button class="btn" id="btnModal">Автосбор / CSV</button>
+      <button class="btn primary" id="btnSync" title="Загрузить 320 последних отчётов EUR, GBP, XAU и NDX">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        Обновить
+      </button>
+    </div>
 
-      <div id="ovHeader" style="display:flex;align-items:center;gap:8px;">
-        <span class="brand-title">COT Обзор</span>
-        <span class="brand-sub">52W</span>
+  </div>
+  <div class="bar title">
+    <div class="head-copy">
+      <h1 id="ovHeader">COT Обзор</h1>
+      <div id="detailBadge" class="hidden">
+        <h1 id="detailName"></h1>
+        <span id="detailCode"></span><span id="detailTag"></span>
       </div>
+    <div class="meta">
+      <div class="status-pill" id="statusPill" title="Источник данных">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">СНИМОК CFTC · 16.12.2026</span>
+      </div>
+      <div class="next-rel" id="nextRel">СЛЕД.: <b>—</b></div>
+    </div>
 
+
+    </div>
       <div class="group-wrap" id="groupWrap" title="Группа участников для расчёта Percentile и Z-Score">
         <label for="groupSelect">Группа</label>
         <select id="groupSelect" class="group-select">
@@ -886,77 +59,51 @@
         </select>
       </div>
 
-      <div class="detail-badge hidden" id="detailBadge">
-        <span class="d-name" id="detailName">EURO FX</span>
-        <span class="d-code" id="detailCode">099741</span>
-        <span class="d-tag" id="detailTag">TFF · FUTURES ONLY</span>
-      </div>
-    </div>
 
-    <div class="meta">
-      <div class="status-pill" id="statusPill" title="Источник данных">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">СНИМОК CFTC · 16.12.2026</span>
-      </div>
-      <div class="next-rel" id="nextRel">СЛЕД.: <b>—</b></div>
-    </div>
-
-    <div class="actions">
-      <button class="btn" id="btnSync" title="Загрузить 320 последних отчётов EUR, GBP, XAU и NDX">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-        Обновить
+    <div id="reportTools" class="tools hidden">
+      <select id="jumpTo" aria-label="Перейти к группе столбцов"></select>
+      <button id="expand" title="Развернуть таблицу" aria-label="Развернуть таблицу" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8V3H8 M12 3H17V8 M17 12V17H12 M8 17H3V12"/></svg>
       </button>
-      <button class="btn" id="btnModal">Автосбор / CSV</button>
     </div>
-  </header>
-
-  <!-- VIEW 1: OVERVIEW (ONLY MARKET, PERCENTILE, Z-SCORE) -->
-  <section class="overview-wrap" id="viewOverview">
-    <div class="ov-shell">
-      <div class="ov-frame">
-        <table class="ov-table">
-          <thead>
-            <tr>
-              <th class="col-mkt">MARKET</th>
-              <th class="col-pct" data-hdr="pct">PERCENTILE<span class="th-hint">?</span></th>
-              <th class="col-z" data-hdr="z">Z-SCORE<span class="th-hint">?</span></th>
-            </tr>
-          </thead>
-          <tbody id="ovBody"></tbody>
-        </table>
-      </div>
-
-      <div class="ov-meta-row" id="ovMetaRow">
-        <span id="ovWindowInfo">Окно: <b>—</b></span>
-        <span>Клик по инструменту открывает полную таблицу его отчётов</span>
-      </div>
-
-      <div class="formula-strip">
-        <div class="f-card">
-          <div class="f-hd">PERCENTILE</div>
-          <div class="f-desc">52-недельный rank-percentile выбранной net position.</div>
-          <div class="f-eq">Percentile = count(net ≤ current net) / window × 100</div>
-        </div>
-        <div class="f-card">
-          <div class="f-hd">Z-SCORE</div>
-          <div class="f-desc">Отклонение текущей net position от 52-недельного среднего.</div>
-          <div class="f-eq">Z-Score = (current net − mean₅₂w) / σ₅₂w</div>
-        </div>
-      </div>
+  </div>
+  <main id="viewOverview">
+    <section class="panel">
+      <div class="panelHead"><h2>Позиции участников</h2><span id="ovWindowInfo"></span></div>
+      <table class="ov-table" aria-label="Показатели COT за 52 недели">
+        <thead><tr>
+          <th>Инструмент</th>
+          <th class="participant">Участники</th>
+          <th class="report-date">Дата отчёта</th>
+          <th class="col-pct" data-hdr="pct">Percentile<span class="th-hint">?</span></th>
+          <th class="col-z" data-hdr="z">Z-Score<span class="th-hint">?</span></th>
+          <th aria-label="Открыть отчёт"></th>
+        </tr></thead>
+        <tbody id="ovBody"></tbody>
+      </table>
+    </section>
+    <div class="formula-strip">
+      <section class="panel metric">
+        <h2>Percentile</h2>
+        <p>Доля отчётов за 52 недели, в которых чистая позиция была ниже текущей или равна ей.</p>
+        <code>Percentile = count(net ≤ current net) / N × 100</code>
+      </section>
+      <section class="panel metric">
+        <h2>Z-Score</h2>
+        <p>На сколько стандартных отклонений текущая чистая позиция отличается от средней за 52 недели.</p>
+        <code>Z-Score = (current net − mean₅₂w) / σ₅₂w</code>
+      </section>
     </div>
-  </section>
-
-  <!-- VIEW 2: SINGLE INSTRUMENT DETAIL TABLE -->
-  <main class="grid-wrap hidden" id="viewDetail">
+  </main>
+  <main class="grid-wrap panel hidden" id="viewDetail" tabindex="0" aria-label="Таблица отчётов COT">
     <table class="cot" id="cotTable"></table>
   </main>
-
   <footer class="footer">
     <div class="f-left" id="footLeft">
       <span id="footReport">Отчёт: <b>TFF &amp; Disaggregated · Futures Only</b></span>
       <span id="footRows">Инструменты: <b>EUR · GBP · XAU · NDX</b></span>
       <span id="footSpan">Срез: <b>16.12.2026</b></span>
-      <span id="footNote">ПН→Ср 22:30 Киев · СР→Пт 22:30 Киев</span>
+      
     </div>
     <div class="f-right" id="footKeys">
       Клавиши: <b>1</b> EUR · <b>2</b> GBP · <b>3</b> XAU · <b>4</b> NDX · <b>Esc</b> обзор · <b>R</b> обновить
@@ -970,7 +117,7 @@
 <div class="modal-bg" id="modalBg">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-hd">
-      <h2>ИСТОЧНИК CFTC · РАСПИСАНИЕ СР/ПТ · АВТОСБОР</h2>
+      <h2>Источники и обновление COT</h2>
       <button class="modal-close" id="btnModalClose">&times;</button>
     </div>
     <div class="m-tabs">
@@ -1029,6 +176,8 @@
   </div>
 </div>
 
+<script defer src="journal/cloud.js?v=2"></script>
+<script defer src="cot-session.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1363,6 +512,64 @@
 
   let lastOverviewMetrics = {};
 
+
+  const names={EUR:'Euro FX',GBP:'British Pound',XAU:'Gold',NDX:'Nasdaq Mini'};
+  const grid=document.getElementById('viewDetail');
+  const jump=document.getElementById('jumpTo');
+  const expand=document.getElementById('expand');
+  const nav=document.getElementById('markets');
+  const tools=document.getElementById('reportTools');
+  function setMarket(key){
+    const overview=key==='overview';
+    for(const tab of nav.querySelectorAll('button')){
+      const active=tab.dataset.market===key;
+      tab.classList.toggle('chosen',active);
+      tab.setAttribute('aria-pressed',String(active));
+    }
+    document.title=(overview?'COT Обзор':names[key]+' · COT')+' · Dizzy Terminal';
+    tools.classList.toggle('hidden',overview);
+    if(overview){
+      if(document.body.classList.contains('expanded'))expand.click();
+    }else{
+      jump.replaceChildren(new Option('Перейти к группе…',''));
+      [...CONFIG[key].groups,'OPEN INTEREST'].forEach((name,i)=>jump.add(new Option(name,String(i))));
+      grid.scrollLeft=0;
+    }
+    window.scrollTo(0,0);
+  }
+  nav.addEventListener('click',e=>{
+    const key=e.target.closest('button')?.dataset.market;
+    if(key==='overview')openOverview();
+    else if(ORDER.includes(key))openMarket(key);
+  });
+  for(const link of document.querySelectorAll('header .brand, #cotHome')){
+    link.addEventListener('click',e=>{
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+      e.preventDefault();openOverview();
+    });
+  }
+  jump.addEventListener('change',()=>{
+    if(jump.value==='')return;
+    const cols=grid.querySelectorAll('.row-g th');
+    const group=cols[1+Number(jump.value)];
+    if(!group)return;
+    grid.scrollLeft=group.offsetLeft-cols[0].offsetWidth;
+    grid.querySelector('.target-group')?.classList.remove('target-group');
+    group.classList.add('target-group');
+    jump.value='';
+  });
+  expand.addEventListener('click',()=>{
+    const on=document.body.classList.toggle('expanded');
+    const label=on?'Свернуть таблицу':'Развернуть таблицу';
+    expand.setAttribute('aria-pressed',String(on));
+    expand.title=label;
+    expand.setAttribute('aria-label',label);
+    window.scrollTo(0,0);
+  });
+  grid.addEventListener('scroll',()=>{tip.style.display='none'},{passive:true});
+  window.addEventListener('scroll',()=>{tip.style.display='none'},{passive:true});
+
+
   function renderOverview() {
     const tbody = document.getElementById('ovBody');
     const gIdx = state.ovGroup;
@@ -1379,25 +586,20 @@
       lastOverviewMetrics[sym] = m;
       const gName = cfg.groups[gIdx];
 
-      if (!m) {
-        return `<tr class="ov-row" data-sym="${sym}">
-          <td class="ov-mkt" data-ov="mkt" data-sym="${sym}">
-            <div class="mkt-wrap">
-              <div>
-                <div class="mkt-name">${cfg.title}</div>
-                <div class="mkt-pills">
-                  <span class="pill">${cfg.exchange}</span>
-                  <span class="pill">${cfg.sector}</span>
-                  <span class="pill date-pill">${cfg.code}</span>
-                </div>
-              </div>
-              <span class="mkt-arrow">›</span>
-            </div>
-          </td>
-          <td class="ov-pct" style="text-align:right;color:#586270;">—</td>
-          <td class="ov-z" style="color:#586270;">—</td>
-        </tr>`;
-      }
+      const label = names[sym];
+      const date = m ? fmtDateRu(m.asOf) : '—';
+      const market = `<tr class="ov-row" data-sym="${sym}">
+        <td class="ov-mkt" data-ov="mkt" data-sym="${sym}">
+          <a class="market-link" href="#${sym}" aria-label="Открыть отчёт ${label}">
+            <span class="ticker">${sym}</span>
+            <span><b>${label}</b><small>${cfg.exchange} · ${cfg.sector}</small>
+            <small class="narrow-info">${gName} · ${date}</small></span>
+          </a>
+        </td>
+        <td class="participant" data-ov="mkt" data-sym="${sym}">${gName}</td>
+        <td class="report-date">${date}</td>`;
+      const arrow = '<td class="arrow" aria-hidden="true">›</td>';
+      if (!m) return market + '<td class="ov-pct">—</td><td class="ov-z">—</td>' + arrow + '</tr>';
 
       if (m.spanWeeks < minSpan) minSpan = m.spanWeeks;
       if (m.windowN < minWin) minWin = m.windowN;
@@ -1407,21 +609,7 @@
       const isExtreme = pRound <= 20 || pRound >= 80;
       const isHotZ = Math.abs(m.zScore) >= 1.0;
 
-      return `<tr class="ov-row" data-sym="${sym}">
-        <td class="ov-mkt" data-ov="mkt" data-sym="${sym}">
-          <div class="mkt-wrap">
-            <div>
-              <div class="mkt-name">${cfg.title}</div>
-              <div class="mkt-pills">
-                <span class="pill">${cfg.exchange}</span>
-                <span class="pill">${cfg.sector}</span>
-                <span class="pill date-pill">${gName}</span>
-                <span class="pill date-pill">${fmtDateRu(m.asOf)}</span>
-              </div>
-            </div>
-            <span class="mkt-arrow">›</span>
-          </div>
-        </td>
+      return `${market}
         <td class="ov-pct ${isExtreme ? 'extreme' : ''}" data-ov="pct" data-sym="${sym}">
           <div class="pct-cell">
             <div class="pct-track">
@@ -1431,6 +619,7 @@
           </div>
         </td>
         <td class="ov-z ${isHotZ ? 'hot' : 'calm'}" data-ov="z" data-sym="${sym}">${fmtZ(m.zScore)}</td>
+        ${arrow}
       </tr>`;
     }).join('');
 
@@ -1440,7 +629,7 @@
       if (minSpan < 50) {
         winInfo.innerHTML = `Окно сейчас: <b class="warn">${minWin} отч. (~${spanTxt} нед. вместо 52)</b> — нажмите «Обновить» для полных 52 нед.`;
       } else {
-        winInfo.innerHTML = `Окно расчёта: <b>52 нед. (${minWin} отч. CFTC)</b> · актуально на <b>${fmtDateRu(latestAll)}</b>`;
+        winInfo.innerHTML = `52 недели · ${minWin} отч. CFTC`;
       }
     }
 
@@ -1469,9 +658,9 @@
   function heatBg(val, maxAbs, mode = 'std') {
     if (val === null || val === undefined || val === 0 || !maxAbs) return '';
     const ratio = Math.min(1, Math.pow(Math.abs(val) / maxAbs, 0.72));
-    if (mode === 'netpos') return val > 0 ? `rgba(38, 125, 76, ${(0.08 + ratio * 0.28).toFixed(3)})` : `rgba(148, 42, 54, ${(0.08 + ratio * 0.28).toFixed(3)})`;
-    if (mode === 'pct') return val > 0 ? `rgba(38, 138, 82, ${(0.14 + ratio * 0.44).toFixed(3)})` : `rgba(158, 42, 54, ${(0.14 + ratio * 0.44).toFixed(3)})`;
-    return val > 0 ? `rgba(35, 138, 80, ${(0.11 + ratio * 0.48).toFixed(3)})` : `rgba(160, 40, 52, ${(0.11 + ratio * 0.48).toFixed(3)})`;
+    if (mode === 'netpos') return val > 0 ? `rgba(30, 116, 94, ${(0.08 + ratio * 0.28).toFixed(3)})` : `rgba(146, 47, 67, ${(0.08 + ratio * 0.28).toFixed(3)})`;
+    if (mode === 'pct') return val > 0 ? `rgba(31, 130, 103, ${(0.14 + ratio * 0.44).toFixed(3)})` : `rgba(157, 52, 72, ${(0.14 + ratio * 0.44).toFixed(3)})`;
+    return val > 0 ? `rgba(27, 128, 100, ${(0.11 + ratio * 0.48).toFixed(3)})` : `rgba(159, 50, 71, ${(0.11 + ratio * 0.48).toFixed(3)})`;
   }
 
   function stats(arr) {
@@ -1494,7 +683,7 @@
     const rows = state.data[sym] || [];
     const tbl = document.getElementById('cotTable');
 
-    document.getElementById('detailName').textContent = cfg.title;
+    document.getElementById('detailName').textContent = names[sym];
     document.getElementById('detailCode').textContent = cfg.code;
     document.getElementById('detailTag').textContent = cfg.shortReport;
 
@@ -1627,7 +816,7 @@
     tip.style.display = 'none';
     document.getElementById('viewOverview').classList.remove('hidden');
     document.getElementById('viewDetail').classList.add('hidden');
-    document.getElementById('btnBack').classList.add('hidden');
+    setMarket('overview');
     document.getElementById('detailBadge').classList.add('hidden');
     document.getElementById('ovHeader').classList.remove('hidden');
     document.getElementById('groupWrap').classList.remove('hidden');
@@ -1642,7 +831,7 @@
     tip.style.display = 'none';
     document.getElementById('viewOverview').classList.add('hidden');
     document.getElementById('viewDetail').classList.remove('hidden');
-    document.getElementById('btnBack').classList.remove('hidden');
+    setMarket(sym);
     document.getElementById('detailBadge').classList.remove('hidden');
     document.getElementById('ovHeader').classList.add('hidden');
     document.getElementById('groupWrap').classList.add('hidden');
@@ -2011,7 +1200,7 @@
     const mm = Math.floor((abs % 3600) / 60);
     const ss = abs % 60;
     const left = dd > 0 ? `${dd}д ${pad(hh)}ч ${pad(mm)}м` : `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
-    document.getElementById('nextRel').innerHTML = `СЛЕД.: <b>${formatKyiv(next.utc)} КИЕВ</b> · ${left}`;
+    document.getElementById('nextRel').innerHTML = `Следующий отчёт <b>${formatKyiv(next.utc)} Киев</b> · ${left}`;
 
     if (diff <= 0 && diff > -600000 && lastPolledRelease !== next.date && !state.polling) {
       lastPolledRelease = next.date;
@@ -2049,10 +1238,12 @@
 
   document.getElementById('ovBody').addEventListener('click', e => {
     const tr = e.target.closest('tr.ov-row[data-sym]');
-    if (tr) openMarket(tr.dataset.sym);
+    if (!tr || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openMarket(tr.dataset.sym);
   });
 
-  document.getElementById('btnBack').addEventListener('click', () => openOverview());
+  
 
   document.getElementById('groupSelect').addEventListener('change', e => {
     state.ovGroup = +e.target.value;
@@ -2122,6 +1313,7 @@
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (e.key === 'Escape') {
       if (modalBg.classList.contains('open')) modalBg.classList.remove('open');
+      else if (document.body.classList.contains('expanded')) expand.click();
       else if (state.view === 'detail') openOverview();
       return;
     }

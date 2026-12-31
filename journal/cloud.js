@@ -2,8 +2,11 @@ const projectURL='https://kzmebpfbpbcjubvvnvkw.supabase.co';
 const publicKey='sb_publishable_LeIyWmRjtmW9-9dg1QqNoA_I8mmn6Pe';
 let client,owner,revision=0,db,storage,preview=false;
 const unwrap=({data,error})=>{if(error)throw error;return data};
+function createJournalClient(){
+  return supabase.createClient(projectURL,publicKey,{auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:'cot-terminal-journal-v1'}});
+}
 async function connect(){
-  client=supabase.createClient(projectURL,publicKey,{auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:'cot-terminal-journal-v1'}});
+  client=createJournalClient();
   const params=new URLSearchParams(location.search);
   if(params.has('code')){
     const code=params.get('code');
