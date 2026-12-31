@@ -23,7 +23,9 @@ function performanceSeries(rows,unit){
     profit=round(profit+trade[unit]);
     peak=Math.max(peak,profit);
     const drawdown=round(profit-peak);
-    if(drawdown<worst){
+    // If two separate declines tie, report recovery from the latest one.
+    // Break-even trades at the trough still count toward time to recovery.
+    if(drawdown<worst || (drawdown===worst && worst<0 && recovered!==null)){
       worst=drawdown;
       trough=points.length;
       recovered=null;
@@ -56,7 +58,7 @@ function performancePanel(rows){
         ${metric(isDD?'Текущая просадка':'За период',fmt(isDD?points.at(-1).drawdown:profit))}
         ${metric('Пиковый результат',unitLabel(peak,chartUnit))}
         ${metric('Макс. просадка',fmt(worst))}
-        ${metric('От дна до восстановления',recovery)}
+        ${metric('Восстановление после макс. просадки',recovery)}
       </div>
       <div id="performanceChart" tabindex="0" role="group" aria-label="${modes[chartMode]} по сделкам. Стрелки выбирают точку, Enter открывает сделку."></div>
       <div class="curve-note"><span>По порядку входа · Нажми на точку, чтобы открыть сделку</span>
@@ -98,7 +100,7 @@ function mountPerformance(rows){
     const x=i=>left+(right-left)*i/n;
     const y=v=>top+(max-v)*(bottom-top)/(max-min);
     const line=values.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(' ');
-    const labels=Math.min(n,Math.max(2,Math.floor((right-left)/106)));
+    const labels=Math.min(n,Math.max(2,Math.floor((right-left)/134)));
     const sameDay=rows[0].when.slice(0,10)===rows.at(-1).when.slice(0,10);
     const labelAt=i=>sameDay?esc(rows[i-1].when.slice(11,16)):fullDate(rows[i-1].when);
     host.innerHTML=`<svg viewBox="0 0 ${width} ${height}" aria-hidden="true" style="--curve:${color}">
@@ -110,8 +112,9 @@ function mountPerformance(rows){
       ${values.map((v,i)=>n<=24||i===n?`<circle cx="${x(i)}" cy="${y(v)}" r="${i===n?4:2.7}" fill="${color}"/>`:'').join('')}
       ${Array.from({length:labels},(_,k)=>{
         const i=labels===1?n:1+Math.round(k*(n-1)/(labels-1));
-        const labelX=k===0&&labels>1?left:x(i);
-        return `<text x="${labelX}" y="${height-6}" text-anchor="${i===n?'end':k===0?'start':'middle'}">${labelAt(i)}</text>`;
+        const labelX=x(i);
+        if(i!==n && right-labelX<113)return '';
+        return `<text x="${labelX}" y="${height-6}" text-anchor="${i===n?'end':labelX-left<38?'start':'middle'}">${labelAt(i)}</text>`;
       }).join('')}
       <g class="guide" visibility="hidden"><path stroke="#a1b1c3" stroke-dasharray="3 3" d="M0 ${top}V${bottom}"/><circle r="5" stroke="#10161d" stroke-width="2" fill="${color}"/></g>
       </svg><div class="point-info" role="status" hidden></div>`;
